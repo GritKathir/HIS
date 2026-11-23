@@ -76,6 +76,15 @@ ion-list[inset] {
   -webkit-backdrop-filter: blur(22px) saturate(1.7);
 }
 
+.app-shell.pad-title ion-toolbar {
+  --padding-start: 56px;
+}
+
+.app-shell.pad-title ion-title {
+  --padding-start: 52px;
+  text-align: start;
+}
+
 ion-toolbar,
 ion-tab-bar {
   --background: rgba(255, 255, 255, 0.78);

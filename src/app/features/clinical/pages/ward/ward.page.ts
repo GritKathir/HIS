@@ -29,7 +29,7 @@ import { FLOORS } from '../../masters';
     </ion-header>
     <ion-content>
       <div class="his-page clinical-page">
-        <h1>Patient list</h1>
+        <h1>Inpatients</h1>
         <ion-select
           label="Patient type"
           interface="popover"

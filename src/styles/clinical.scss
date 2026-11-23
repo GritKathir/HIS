@@ -43,6 +43,6 @@ a.patient-card {
 }
 
 @media print {
-  ion-header, ion-tab-bar, .no-print { display: none !important; }
+  ion-header, ion-tab-bar, .app-rail, .rail-toggle, .rail-backdrop, .no-print { display: none !important; }
   ion-content { position: static; }
 }

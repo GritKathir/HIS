@@ -1,3 +1,4 @@
+@if (native) {
 <ion-tabs>
   <ion-tab-bar slot="bottom">
     <ion-tab-button tab="patients" href="/tabs/patients">
@@ -18,3 +19,70 @@
     </ion-tab-button>
   </ion-tab-bar>
 </ion-tabs>
+} @else {
+<div
+  class="app-shell"
+  [class.is-compact]="compact()"
+  [class.menu-open]="menuOpen()"
+  [class.pad-title]="showMenuButton()"
+>
+  <aside class="app-rail" aria-label="Hospital navigation" [attr.inert]="compact() && !menuOpen() ? '' : null">
+    <div class="rail-brand">
+      <span class="rail-mark" aria-hidden="true">H</span>
+      <div>
+        <p class="rail-kicker">Harvis HIS</p>
+        <strong>Doctor workspace</strong>
+      </div>
+    </div>
+
+    @for (group of groups; track group) {
+    <nav class="rail-group" [attr.aria-label]="group">
+      <p class="rail-group-label">{{ group }}</p>
+      @for (link of linksFor(group); track link.href) {
+      <a class="rail-link" [routerLink]="link.href" routerLinkActive="is-active" (click)="closeMenu()">
+        <span class="rail-icon" aria-hidden="true">
+          <ion-icon [name]="link.icon"></ion-icon>
+        </span>
+        <span>
+          {{ link.label }}
+          <small>{{ link.hint }}</small>
+        </span>
+      </a>
+      }
+    </nav>
+    }
+
+    <div class="rail-footer">
+      <div class="rail-doctor">
+        <span class="rail-avatar" aria-hidden="true">{{ initials() }}</span>
+        <div>
+          <strong>{{ doctorName() }}</strong>
+          <small>{{ doctorMeta() }}</small>
+        </div>
+      </div>
+      <button type="button" class="rail-signout" (click)="signOut()">
+        <ion-icon name="log-out-outline" aria-hidden="true"></ion-icon>
+        Sign out
+      </button>
+    </div>
+  </aside>
+
+  @if (compact() && menuOpen()) {
+  <button type="button" class="rail-backdrop" aria-label="Close menu" (click)="closeMenu()"></button>
+  } @if (showMenuButton() && !menuOpen()) {
+  <button
+    type="button"
+    class="rail-toggle"
+    aria-label="Open menu"
+    [attr.aria-expanded]="menuOpen()"
+    (click)="toggleMenu()"
+  >
+    <ion-icon name="menu-outline" aria-hidden="true"></ion-icon>
+  </button>
+  }
+
+  <div class="app-main">
+    <ion-router-outlet></ion-router-outlet>
+  </div>
+</div>
+}
