@@ -27,7 +27,7 @@
     <p class="his-error" role="alert">{{ photoError() || store.error() }}</p>
     }
 
-    <ion-button type="button" fill="outline" (click)="choosePhoto()" [disabled]="store.saving()">
+    <ion-button appPress type="button" fill="outline" (click)="openPhoto()" [disabled]="store.saving()">
       {{ store.saving() ? 'Saving photo' : 'Update photo' }}
     </ion-button>
 
@@ -58,7 +58,27 @@
       </ion-item>
     </ion-list>
 
-    <ion-button type="button" color="danger" fill="clear" (click)="confirmSignOut()">Sign out</ion-button>
+    <ion-button appPress type="button" color="danger" fill="clear" (click)="confirmSignOut()">Sign out</ion-button>
     }
   </div>
+
+  <app-motion-modal [open]="sheet() === 'photo'" presentation="sheet" label="Staff photo" (closed)="sheet.set(null)">
+    <h2>Staff photo</h2>
+    <div class="login-actions">
+      <ion-button appPress type="button" expand="block" (click)="usePhoto('camera')">Take photo</ion-button>
+      <ion-button appPress type="button" expand="block" fill="outline" (click)="usePhoto('gallery')"
+        >Choose from library</ion-button
+      >
+      <ion-button appPress type="button" fill="clear" (click)="sheet.set(null)">Cancel</ion-button>
+    </div>
+  </app-motion-modal>
+
+  <app-motion-modal [open]="sheet() === 'sign-out'" presentation="dialog" label="Sign out" (closed)="sheet.set(null)">
+    <h2>Sign out</h2>
+    <p class="his-lede">You will need your staff password to open the ward board again.</p>
+    <div class="login-actions">
+      <ion-button appPress type="button" color="danger" expand="block" (click)="signOut()">Sign out</ion-button>
+      <ion-button appPress type="button" fill="clear" (click)="sheet.set(null)">Stay signed in</ion-button>
+    </div>
+  </app-motion-modal>
 </ion-content>

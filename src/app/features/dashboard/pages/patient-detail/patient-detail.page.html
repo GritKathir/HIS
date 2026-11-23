@@ -8,17 +8,17 @@
 </ion-header>
 
 <ion-content>
-  <div class="his-page">
+  <div class="his-page" appSwipe (swiped)="onSwipe($event)">
     @if (view(); as view) { @if (view.error) {
     <app-error-state title="Record unavailable" [message]="view.error" (retry)="retry()" />
     } @else if (view.patient; as patient) {
     <p class="his-kicker">{{ patient.mrn }}</p>
-    <h1>{{ patient.name }}</h1>
+    <h1 [appSharedElement]="'patient-' + patient.id">{{ patient.name }}</h1>
     <p class="his-lede">{{ patient.ward }} · Bed {{ patient.bed }}</p>
     <p>{{ patient.note }}</p>
     } @else {
-    <ion-skeleton-text animated style="height: 28px; width: 55%"></ion-skeleton-text>
-    <ion-skeleton-text animated style="height: 18px; width: 80%"></ion-skeleton-text>
+    <app-shimmer [height]="32" width="55%" />
+    <app-shimmer [height]="18" width="80%" />
     } }
   </div>
 </ion-content>

@@ -18,6 +18,8 @@ import { PlatformService } from '../../../../core/services/native/platform.servi
 import { PushNotificationService } from '../../../../core/services/native/push-notification.service';
 import { NetworkService } from '../../../../core/services/network.service';
 import { ThemeService, type ThemeMode } from '../../../../core/services/theme.service';
+import { MotionEngine } from '../../../../motion/motion.engine';
+import { PressDirective } from '../../../../motion/press.directive';
 
 @Component({
   selector: 'app-settings',
@@ -33,10 +35,12 @@ import { ThemeService, type ThemeMode } from '../../../../core/services/theme.se
     IonSegment,
     IonSegmentButton,
     IonToggle,
+    PressDirective,
   ],
   templateUrl: './settings.page.html',
 })
 export class SettingsPage {
+  private readonly motion = inject(MotionEngine);
   readonly theme = inject(ThemeService);
   readonly push = inject(PushNotificationService);
   readonly network = inject(NetworkService);
@@ -48,7 +52,9 @@ export class SettingsPage {
   onTheme(event: CustomEvent): void {
     const value = event.detail.value as ThemeMode | undefined;
     if (value === 'system' || value === 'light' || value === 'dark') {
-      void this.theme.setMode(value);
+      this.motion.viewTransition(() => {
+        void this.theme.setMode(value);
+      });
     }
   }
 

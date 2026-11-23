@@ -1,58 +1,74 @@
-<ion-content class="his-auth">
-  <div class="his-auth-panel">
-    <p class="his-kicker">Harvis HIS</p>
-    <h1>Staff sign in</h1>
-    <p class="his-lede">Open the ward board for the current shift.</p>
-
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <div class="his-field">
-        <ion-input
-          appAutoFocus
-          label="Work email"
-          labelPlacement="stacked"
-          fill="outline"
-          type="email"
-          inputmode="email"
-          autocomplete="username"
-          formControlName="email"
-          [errorText]="emailError()"
-        ></ion-input>
+<ion-content class="login" [fullscreen]="true">
+  <div class="login-shell">
+    <section class="login-story" appParallax>
+      <div class="login-mark" data-parallax aria-hidden="true" appLottie="assets/motion/pulse.json"></div>
+      <div class="login-story-copy">
+        <p class="login-eyebrow">Harvis Hospital</p>
+        <p class="login-display">The record, as calm as the ward.</p>
+        <p>A staff workspace for rounds, results, and handover.</p>
+        <app-onboarding-steps [steps]="storySteps" />
       </div>
+    </section>
 
-      <div class="his-field">
-        <ion-input
-          label="Password"
-          labelPlacement="stacked"
-          fill="outline"
-          [type]="passwordVisible() ? 'text' : 'password'"
-          autocomplete="current-password"
-          formControlName="password"
-          [errorText]="passwordError()"
-        >
-          <ion-button
-            slot="end"
-            fill="clear"
-            type="button"
-            (click)="togglePassword()"
-            [aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
-          >
-            {{ passwordVisible() ? 'Hide' : 'Show' }}
-          </ion-button>
-        </ion-input>
+    <section class="login-panel" (animate.enter)="enterPanel($event)">
+      <div class="login-card">
+        <p class="his-kicker">Secure staff access</p>
+        <h1>Staff sign in</h1>
+        <p class="his-lede">Hospital credentials only. The session stays on this device until you sign out.</p>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="his-field" data-stagger>
+            <ion-input
+              label="Work email"
+              labelPlacement="stacked"
+              fill="outline"
+              type="email"
+              inputmode="email"
+              autocomplete="username"
+              formControlName="email"
+              [errorText]="emailError()"
+            ></ion-input>
+          </div>
+
+          <div class="his-field" data-stagger>
+            <ion-input
+              label="Password"
+              labelPlacement="stacked"
+              fill="outline"
+              [type]="passwordVisible() ? 'text' : 'password'"
+              autocomplete="current-password"
+              formControlName="password"
+              [errorText]="passwordError()"
+            >
+              <ion-button
+                slot="end"
+                fill="clear"
+                type="button"
+                (click)="togglePassword()"
+                [aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+              >
+                {{ passwordVisible() ? 'Hide' : 'Show' }}
+              </ion-button>
+            </ion-input>
+          </div>
+
+          @if (formError()) {
+          <p class="his-error" role="alert" animate.enter="motion-rise-enter" animate.leave="motion-fade-leave">
+            {{ formError() }}
+          </p>
+          }
+
+          <div class="login-actions">
+            <ion-button appPress appRipple type="submit" expand="block" [disabled]="submitting()">
+              {{ submitting() ? 'Signing in' : 'Sign in' }}
+            </ion-button>
+            @if (showDemo) {
+            <ion-button appPress type="button" fill="clear" (click)="fillDemo()">Fill demonstration account</ion-button>
+            <ion-note>{{ demoEmail }} is accepted only while the mock API is on.</ion-note>
+            }
+          </div>
+        </form>
       </div>
-
-      @if (formError()) {
-      <p class="his-error" role="alert">{{ formError() }}</p>
-      }
-
-      <ion-button type="submit" expand="block" [disabled]="submitting()">
-        {{ submitting() ? 'Signing in' : 'Sign in' }}
-      </ion-button>
-    </form>
-
-    @if (showDemo) {
-    <ion-button fill="clear" type="button" expand="block" (click)="fillDemo()"> Fill demonstration account </ion-button>
-    <ion-note>{{ demoEmail }} is accepted only while the mock API is on.</ion-note>
-    }
+    </section>
   </div>
 </ion-content>

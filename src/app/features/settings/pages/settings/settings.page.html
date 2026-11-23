@@ -10,7 +10,7 @@
     <p class="his-lede">Theme, notifications, and device access for this staff device.</p>
 
     <h2>Appearance</h2>
-    <ion-segment [value]="theme.mode()" (ionChange)="onTheme($event)" aria-label="Color theme">
+    <ion-segment appPress [value]="theme.mode()" (ionChange)="onTheme($event)" aria-label="Color theme">
       <ion-segment-button value="system">
         <ion-label>System</ion-label>
       </ion-segment-button>

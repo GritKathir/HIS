@@ -98,7 +98,7 @@ Interceptors, in order:
 
 `src/app/shared` holds the empty state, error state, offline banner, initials pipe, and autofocus directive.
 
-`src/theme/variables.scss` and `src/global.scss` set the clinical theme, safe-area spacing, and the light/dark palettes. `capacitor.config.ts` names the native app `health.harvis.his`.
+`src/theme/variables.scss` is the design system: color, type, spacing, radius, shadow, breakpoints, and motion durations. `src/styles/motion.scss` holds the shared CSS animations. `src/app/motion` is the animation engine used by every screen: view transitions, GSAP, ScrollTrigger, the Web Animations API, and Lottie. `RiveDirective` is ready for a hospital `.riv` file; the keyboard-focus sample that ships with Rive's examples is not used on the sign-in screen. `capacitor.config.ts` names the native app `health.harvis.his`.
 
 ## Native plugins
 

@@ -9,12 +9,19 @@ import {
   IonList,
   IonRefresher,
   IonRefresherContent,
-  IonSkeletonText,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
 
 import type { PatientStatus } from '../../../../core/models/patient.model';
+import { CircularProgressComponent } from '../../../../motion/circular-progress.component';
+import { CountUpComponent } from '../../../../motion/count-up.component';
+import { ExpandableCardComponent } from '../../../../motion/expandable-card.component';
+import { LineChartComponent } from '../../../../motion/line-chart.component';
+import { RevealDirective } from '../../../../motion/reveal.directive';
+import { SharedElementDirective } from '../../../../motion/shared-element.directive';
+import { ShimmerComponent } from '../../../../motion/shimmer.component';
+import { StaggerDirective } from '../../../../motion/stagger.directive';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '../../../../shared/components/error-state/error-state.component';
 import { DashboardStore } from '../../services/dashboard.store';
@@ -34,9 +41,16 @@ import { DashboardStore } from '../../services/dashboard.store';
     IonItem,
     IonLabel,
     IonBadge,
-    IonSkeletonText,
     EmptyStateComponent,
     ErrorStateComponent,
+    ShimmerComponent,
+    CountUpComponent,
+    CircularProgressComponent,
+    LineChartComponent,
+    ExpandableCardComponent,
+    RevealDirective,
+    StaggerDirective,
+    SharedElementDirective,
   ],
   templateUrl: './dashboard.page.html',
 })
@@ -61,6 +75,13 @@ export class DashboardPage {
       return 'warning';
     }
     return 'success';
+  }
+
+  criticalShare(critical: number, inpatients: number): number {
+    if (inpatients <= 0) {
+      return 0;
+    }
+    return Math.round((critical / inpatients) * 100);
   }
 
   statusLabel(status: PatientStatus): string {

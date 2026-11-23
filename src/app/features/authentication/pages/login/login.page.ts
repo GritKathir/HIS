@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  type AnimationCallbackEvent,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -9,12 +16,28 @@ import { DEMO_ACCOUNT } from '../../../../core/constants/demo-account';
 import { messageOf } from '../../../../core/models/api-error.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { safeReturnUrl } from '../../../../core/utils/return-url';
-import { AutoFocusDirective } from '../../../../shared/directives/auto-focus.directive';
+import { LottieDirective } from '../../../../motion/lottie.directive';
+import { MotionEngine } from '../../../../motion/motion.engine';
+import { OnboardingStepsComponent } from '../../../../motion/onboarding-steps.component';
+import { ParallaxDirective } from '../../../../motion/parallax.directive';
+import { PressDirective } from '../../../../motion/press.directive';
+import { RippleDirective } from '../../../../motion/ripple.directive';
 
 @Component({
   selector: 'app-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, IonContent, IonInput, IonButton, IonNote, AutoFocusDirective],
+  imports: [
+    ReactiveFormsModule,
+    IonContent,
+    IonInput,
+    IonButton,
+    IonNote,
+    ParallaxDirective,
+    LottieDirective,
+    OnboardingStepsComponent,
+    PressDirective,
+    RippleDirective,
+  ],
   templateUrl: './login.page.html',
 })
 export class LoginPage {
@@ -23,7 +46,9 @@ export class LoginPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly motion = inject(MotionEngine);
 
+  readonly storySteps = ['Morning round', 'Clinical record', 'Quiet handover'];
   readonly showDemo = environment.useMockApi;
   readonly demoEmail = DEMO_ACCOUNT.email;
   readonly submitting = signal(false);
@@ -48,6 +73,30 @@ export class LoginPage {
       required: 'Enter the password.',
       minlength: 'Use at least 8 characters.',
     });
+  }
+
+  readonly enterPanel = (event: AnimationCallbackEvent): void => {
+    void this.playEnter(event);
+  };
+
+  private async playEnter(event: AnimationCallbackEvent): Promise<void> {
+    const done = (): void => event.animationComplete?.();
+    if (this.motion.reduced()) {
+      done();
+      return;
+    }
+    try {
+      const { default: gsap } = await import('gsap');
+      const fields = event.target.querySelectorAll('[data-stagger]');
+      gsap.fromTo(event.target, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out' });
+      gsap.fromTo(
+        fields,
+        { autoAlpha: 0, y: 12 },
+        { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.08, delay: 0.15, onComplete: done },
+      );
+    } catch {
+      done();
+    }
   }
 
   togglePassword(): void {
@@ -91,7 +140,7 @@ export class LoginPage {
 
   private fieldError(name: 'email' | 'password', messages: Record<string, string>): string {
     const control = this.form.controls[name];
-    if (!control.touched && !this.submitted()) {
+    if (!this.submitted()) {
       return '';
     }
     for (const [error, message] of Object.entries(messages)) {

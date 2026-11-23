@@ -16,6 +16,8 @@
 
 /* Class-based dark palette so the settings screen can choose system, light, or dark. */
 @import '@ionic/angular/css/palettes/dark.class.css';
+@import '@fontsource-variable/fraunces/wght.css';
+@import '@fontsource-variable/source-sans-3/wght.css';
 
 ion-progress-bar.his-loading {
   position: fixed;
@@ -36,11 +38,13 @@ ion-progress-bar.his-loading {
   text-transform: uppercase;
 }
 
-.his-page h1,
-.his-auth h1 {
+.his-page h1 {
   margin: 0 0 8px;
-  font-size: 1.7rem;
-  line-height: 1.2;
+  font-family: var(--his-font-display);
+  font-size: var(--his-text-xl);
+  font-weight: var(--his-weight-medium);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .his-lede {
@@ -50,17 +54,24 @@ ion-progress-bar.his-loading {
 
 .his-metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
+  grid-template-columns: 1fr;
+  gap: var(--his-space-3);
+  margin-bottom: var(--his-space-5);
+}
+
+@media (min-width: 720px) {
+  .his-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .his-metric {
   margin: 0;
-  padding: 12px;
-  border: 1px solid var(--ion-color-step-150, #d7e0de);
-  border-radius: 12px;
-  background: var(--ion-card-background, #fff);
+  padding: var(--his-space-4);
+  border: 1px solid var(--his-line);
+  border-radius: var(--his-radius-md);
+  background: var(--his-paper-raised);
+  box-shadow: var(--his-shadow-1);
 }
 
 .his-metric p,
@@ -75,8 +86,16 @@ ion-progress-bar.his-loading {
 }
 
 .his-metric strong {
-  font-size: 1.6rem;
+  font-family: var(--his-font-display);
+  font-size: 1.8rem;
+  font-weight: var(--his-weight-medium);
   line-height: 1;
+}
+
+ion-button,
+ion-tab-button,
+ion-segment-button {
+  text-transform: none;
 }
 
 .his-state,
@@ -146,14 +165,26 @@ ion-progress-bar.his-loading {
   font-weight: 700;
 }
 
+.shift-detail {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--his-space-4);
+  align-items: center;
+  padding-top: var(--his-space-3);
+}
+
 .his-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-@media (max-width: 640px) {
-  .his-metrics {
-    grid-template-columns: 1fr;
+.his-page {
+  @starting-style {
+    opacity: 0;
+    transform: translateY(10px);
   }
+  transition:
+    opacity var(--motion-duration-page) var(--motion-ease-enter),
+    transform var(--motion-duration-page) var(--motion-ease-enter);
 }

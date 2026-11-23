@@ -17,39 +17,49 @@
     @if (store.loading() && !store.board()) {
     <div class="his-metrics" aria-hidden="true">
       @for (item of [1, 2, 3]; track item) {
-      <ion-skeleton-text animated style="height: 76px; border-radius: 12px"></ion-skeleton-text>
+      <app-shimmer [height]="88" />
       }
     </div>
-    <ion-skeleton-text animated style="height: 18px; width: 40%"></ion-skeleton-text>
+    <app-shimmer [height]="18" width="40%" />
     } @else if (!store.board() && store.error(); as message) {
     <app-error-state title="Ward board unavailable" [message]="message" (retry)="store.load(true)" />
     } @else if (store.board(); as board) { @if (store.error()) {
     <p class="his-note" role="status">Showing the last ward board. {{ store.error() }}</p>
     }
 
-    <section class="his-metrics" aria-label="Ward census">
+    <section class="his-metrics" aria-label="Ward census" appReveal>
       <article class="his-metric">
         <p>Inpatients</p>
-        <strong>{{ board.census.inpatients }}</strong>
+        <strong><app-count-up [value]="board.census.inpatients" /></strong>
       </article>
       <article class="his-metric">
         <p>Discharges due</p>
-        <strong>{{ board.census.dischargesDue }}</strong>
+        <strong><app-count-up [value]="board.census.dischargesDue" /></strong>
       </article>
       <article class="his-metric">
         <p>Critical</p>
-        <strong>{{ board.census.critical }}</strong>
+        <strong><app-count-up [value]="board.census.critical" /></strong>
       </article>
     </section>
+
+    <app-expandable-card title="This shift">
+      <div class="shift-detail">
+        <app-circular-progress
+          [value]="criticalShare(board.census.critical, board.census.inpatients)"
+          label="Share of inpatients marked critical"
+        />
+        <app-line-chart [values]="[board.census.inpatients, board.census.dischargesDue, board.census.critical]" />
+      </div>
+    </app-expandable-card>
 
     @if (board.patients.length === 0) {
     <app-empty-state title="No inpatients" message="The ward board is clear for this shift." />
     } @else {
-    <ion-list inset="true">
+    <ion-list inset="true" appStagger>
       @for (patient of board.patients; track patient.id) {
       <ion-item button detail [routerLink]="['/tabs/dashboard/patients', patient.id]">
         <ion-label>
-          <h2>{{ patient.name }}</h2>
+          <h2 [appSharedElement]="'patient-' + patient.id">{{ patient.name }}</h2>
           <p>{{ patient.ward }} · Bed {{ patient.bed }} · {{ patient.mrn }}</p>
         </ion-label>
         <ion-badge slot="end" [color]="statusColor(patient.status)">{{ statusLabel(patient.status) }}</ion-badge>

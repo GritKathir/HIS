@@ -1,17 +1,13 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
-import {
-  IonBackButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonSkeletonText,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { Router } from '@angular/router';
+import { IonBackButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
 
 import { APP_ROUTES } from '../../../../core/constants/routes';
 import { messageOf } from '../../../../core/models/api-error.model';
 import type { PatientSummary } from '../../../../core/models/patient.model';
+import { SharedElementDirective } from '../../../../motion/shared-element.directive';
+import { ShimmerComponent } from '../../../../motion/shimmer.component';
+import { SwipeDirective } from '../../../../motion/swipe.directive';
 import { ErrorStateComponent } from '../../../../shared/components/error-state/error-state.component';
 import { DashboardApiService } from '../../services/dashboard-api.service';
 
@@ -30,13 +26,16 @@ interface PatientView {
     IonBackButton,
     IonTitle,
     IonContent,
-    IonSkeletonText,
     ErrorStateComponent,
+    ShimmerComponent,
+    SharedElementDirective,
+    SwipeDirective,
   ],
   templateUrl: './patient-detail.page.html',
 })
 export class PatientDetailPage {
   private readonly api = inject(DashboardApiService);
+  private readonly router = inject(Router);
   private readonly attempt = signal(0);
 
   readonly patientId = input.required<string>();
@@ -54,6 +53,12 @@ export class PatientDetailPage {
       });
       onCleanup(() => subscription.unsubscribe());
     });
+  }
+
+  onSwipe(direction: 'left' | 'right'): void {
+    if (direction === 'right') {
+      void this.router.navigateByUrl(this.boardHref);
+    }
   }
 
   retry(): void {
