@@ -13,9 +13,7 @@
     } @else if (store.profile(); as profile) {
     <div class="his-person">
       <div class="his-avatar">
-        @if (safeImageSrc(profile.avatarUrl); as photo) {
-        <img [src]="photo" alt="" />
-        } @else { {{ profile.fullName | initials }} }
+        <img [src]="profileImage(profile.avatarUrl)" alt="" />
       </div>
       <div>
         <h1>{{ profile.fullName }}</h1>

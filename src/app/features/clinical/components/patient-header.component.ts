@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
+import { profileImage } from '../../../core/utils/image-src';
 import { addressLine, type ClinicalPatient, fullName } from '../clinical.model';
 
 @Component({
@@ -9,11 +10,7 @@ import { addressLine, type ClinicalPatient, fullName } from '../clinical.model';
     @if (patient(); as person) {
       <article class="patient-header his-glass">
         <div class="his-avatar">
-          @if (person.photo) {
-            <img [src]="person.photo" alt="" />
-          } @else {
-            {{ person.firstName.slice(0, 1) }}{{ person.lastName.slice(0, 1) }}
-          }
+          <img [src]="profileImage(person.photo)" alt="" />
         </div>
         <div>
           <p class="his-kicker">{{ person.mrNo }}</p>
@@ -32,5 +29,6 @@ export class PatientHeaderComponent {
   readonly patient = input.required<ClinicalPatient | null>();
   readonly visit = input('');
   readonly fullName = fullName;
+  readonly profileImage = profileImage;
   readonly addressLine = addressLine;
 }

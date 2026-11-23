@@ -89,6 +89,7 @@ describe('AuthService', () => {
     expect(service.session()?.doctor?.hospitalId).toBe('222');
     expect(service.session()?.doctor?.diagnosisCentreId).toBe('27');
     expect(service.session()?.doctor?.hospitalName).toBe('Unify health hospital');
+    expect(service.session()?.user.avatarUrl).toBe('http://192.168.10.7:8080/gritrest/images/doc/default.jpg');
     expect(service.session()?.doctor?.mrPrefix).toBe('SSH');
     expect(service.session()?.user.phone).toBe('');
   });

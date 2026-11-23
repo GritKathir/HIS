@@ -6,11 +6,10 @@ import { APP_ROUTES } from '../../../../core/constants/routes';
 import { messageOf } from '../../../../core/models/api-error.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { CameraService } from '../../../../core/services/native/camera.service';
-import { safeImageSrc } from '../../../../core/utils/image-src';
+import { profileImage, safeImageSrc } from '../../../../core/utils/image-src';
 import { MotionModalComponent } from '../../../../motion/motion-modal.component';
 import { PressDirective } from '../../../../motion/press.directive';
 import { ErrorStateComponent } from '../../../../shared/components/error-state/error-state.component';
-import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
 import { ProfileStore } from '../../services/profile.store';
 
 @Component({
@@ -26,7 +25,6 @@ import { ProfileStore } from '../../services/profile.store';
     IonLabel,
     IonButton,
     ErrorStateComponent,
-    InitialsPipe,
     MotionModalComponent,
     PressDirective,
   ],
@@ -41,6 +39,7 @@ export class ProfilePage {
   readonly photoError = signal<string | null>(null);
   readonly sheet = signal<'photo' | 'sign-out' | null>(null);
   readonly safeImageSrc = safeImageSrc;
+  readonly profileImage = profileImage;
 
   constructor() {
     this.store.load();

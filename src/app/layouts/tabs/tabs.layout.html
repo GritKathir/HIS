@@ -54,7 +54,9 @@
 
     <div class="rail-footer">
       <div class="rail-doctor">
-        <span class="rail-avatar" aria-hidden="true">{{ initials() }}</span>
+        <span class="rail-avatar" aria-hidden="true">
+          <img [src]="doctorPhoto()" alt="" />
+        </span>
         <div>
           <strong>{{ doctorName() }}</strong>
           <small>{{ doctorMeta() }}</small>

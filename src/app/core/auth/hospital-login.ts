@@ -145,7 +145,7 @@ function textId(value: string | number | undefined): string {
 }
 
 function usablePhoto(path: string | undefined): string | null {
-  if (!path || path.endsWith('default.jpg')) {
+  if (!path) {
     return null;
   }
   if (path.startsWith('http')) {

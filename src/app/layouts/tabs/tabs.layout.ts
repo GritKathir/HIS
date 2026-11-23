@@ -7,6 +7,7 @@ import { filter } from 'rxjs';
 
 import { APP_ROUTES } from '../../core/constants/routes';
 import { AuthService } from '../../core/services/auth.service';
+import { profileImage } from '../../core/utils/image-src';
 
 interface RailLink {
   href: string;
@@ -65,6 +66,7 @@ export class TabsPage {
   });
 
   readonly doctorName = computed(() => this.auth.session()?.user.fullName || 'Signed-in doctor');
+  readonly doctorPhoto = computed(() => profileImage(this.auth.session()?.user.avatarUrl));
 
   readonly doctorMeta = computed(() => {
     const session = this.auth.session();
@@ -72,15 +74,6 @@ export class TabsPage {
     const hospital = session?.doctor?.hospitalName || session?.user.hospitalName;
     return hospital ? `${role} · ${hospital}` : role;
   });
-
-  readonly initials = computed(() =>
-    this.doctorName()
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join(''),
-  );
 
   constructor() {
     if (this.native || typeof window === 'undefined') {

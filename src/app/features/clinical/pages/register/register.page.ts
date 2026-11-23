@@ -19,6 +19,7 @@ import { RegistrationApi } from '../../../../core/registration/registration-api.
 import { optionLabel, RegistrationCatalog } from '../../../../core/registration/registration-catalog.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { CameraService } from '../../../../core/services/native/camera.service';
+import { PROFILE_PLACEHOLDER } from '../../../../core/utils/image-src';
 import type { ClinicalPatient } from '../../clinical.model';
 import { ageFromDob } from '../../clinical.rules';
 import { ClinicalStore } from '../../clinical.store';
@@ -68,6 +69,7 @@ export class RegisterPage {
     'Address and referral',
   ];
   readonly genders = GENDERS;
+  readonly placeholder = PROFILE_PLACEHOLDER;
   readonly form = this.formBuilder.nonNullable.group({
     salutation: ['', Validators.required],
     firstName: ['', Validators.required],

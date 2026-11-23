@@ -27,10 +27,10 @@
       }
     </ul>
     } @switch (step()) { @case (0) {
-    <div class="clinical-actions">
+    <div class="photo-slot">
+      <img class="photo-slot-image" [src]="photo() || placeholder" alt="Patient photo" />
       <ion-button type="button" fill="outline" (click)="takePhoto()">Take photo</ion-button>
     </div>
-    @if (photo()) { <img [src]="photo()" alt="" width="72" height="72" /> }
     <ion-select label="Salutation *" interface="popover" formControlName="salutation">
       @for (item of catalog.salutations(); track item.id) {
       <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }
