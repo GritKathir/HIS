@@ -15,6 +15,7 @@ import {
   optionsFromPayload,
   parseHospitalBody,
 } from './hospital-masters';
+import { registrationOutcome, type RegistrationOutcome } from './registration-payload';
 
 @Injectable({ providedIn: 'root' })
 export class RegistrationApi {
@@ -58,6 +59,10 @@ export class RegistrationApi {
 
   currentDate(): Observable<Date | null> {
     return this.read('POST', 'adm/curdate?country=IN', { country: 'IN' }).pipe(map(hospitalToday));
+  }
+
+  register(body: Record<string, unknown>): Observable<RegistrationOutcome> {
+    return this.read('POST', 'usercontroller/regclntn', body).pipe(map(registrationOutcome));
   }
 
   private read(method: 'GET' | 'POST', path: string, body?: unknown): Observable<unknown> {

@@ -17,11 +17,12 @@ import { messageOf } from '../../../../core/models/api-error.model';
 import type { HospitalCity, HospitalLocation } from '../../../../core/registration/hospital-masters';
 import { RegistrationApi } from '../../../../core/registration/registration-api.service';
 import { optionLabel, RegistrationCatalog } from '../../../../core/registration/registration-catalog.service';
+import { registrationPayload } from '../../../../core/registration/registration-payload';
 import { AuthService } from '../../../../core/services/auth.service';
 import { CameraService } from '../../../../core/services/native/camera.service';
 import { PROFILE_PLACEHOLDER } from '../../../../core/utils/image-src';
 import type { ClinicalPatient } from '../../clinical.model';
-import { ageFromDob } from '../../clinical.rules';
+import { ageFromDob, registrationErrors } from '../../clinical.rules';
 import { ClinicalStore } from '../../clinical.store';
 import { YesNoComponent } from '../../components/yes-no.component';
 import { GENDERS } from '../../masters';
@@ -59,6 +60,7 @@ export class RegisterPage {
   readonly locationHits = signal<HospitalLocation[]>([]);
   readonly cityHits = signal<HospitalCity[]>([]);
   readonly lookupMessage = signal('');
+  readonly saving = signal(false);
   private searchTicket = 0;
   readonly steps = [
     'Patient profile',
@@ -318,11 +320,75 @@ export class RegisterPage {
       mlc: false,
       modeOfPayment: 'Cash',
     };
-    const result = this.store.register(patient, this.auth.session()?.doctor?.mrPrefix || 'SSH', today);
-    if ('errors' in result) {
-      this.errors.set(result.errors);
+    const problems = registrationErrors(patient, today);
+    const address = this.addressIds();
+    const doctor = this.auth.session()?.doctor;
+    if (!address?.locationId || !address.cityId || !address.stateId || !address.countryId) {
+      problems.push('Find the location and match the pin code before saving.');
+    }
+    if (!doctor?.hospitalId || !doctor.diagnosisCentreId) {
+      problems.push('Sign in again so the hospital and diagnosis centre are available.');
+    }
+    if (problems.length || !address) {
+      this.errors.set(problems);
       return;
     }
-    void this.router.navigateByUrl(`/tabs/patients/${result.mrNo}/assessment`);
+    this.saving.set(true);
+    this.registrationApi
+      .register(
+        registrationPayload({
+          salutationId: value.salutation,
+          firstName: value.firstName,
+          middleName: value.middleName,
+          lastName: value.lastName,
+          gender: value.gender,
+          age: age ?? 0,
+          dob: value.dob,
+          mobile: value.mobile,
+          panOrAadhaar: value.aadhaar,
+          whatsapp: value.whatsapp,
+          email: value.email,
+          emergency1Name: value.name1,
+          emergency1Number: value.number1,
+          emergency1RelationId: value.relation1,
+          emergency2Name: value.name2,
+          emergency2Number: value.number2,
+          emergency2RelationId: value.relation2,
+          address1: value.address1,
+          address2: value.address2,
+          locationId: address.locationId,
+          cityId: address.cityId,
+          stateId: address.stateId,
+          countryId: address.countryId,
+          zipcode: value.zipcode,
+          hospitalId: doctor?.hospitalId ?? '',
+          diagnosisCentreId: doctor?.diagnosisCentreId ?? '',
+          bloodGroup: optionLabel(this.catalog.bloodGroups(), value.bloodGroup),
+          languageId: value.language,
+          referralId: value.referralChannel,
+          passport: value.passport,
+          donateBlood: value.donateBlood,
+        }),
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (outcome) => {
+          this.saving.set(false);
+          if (!outcome.accepted) {
+            this.errors.set([outcome.result]);
+            return;
+          }
+          const stored = this.store.register(patient, doctor?.mrPrefix || 'SSH', today, outcome.patId);
+          if ('errors' in stored) {
+            this.errors.set(stored.errors);
+            return;
+          }
+          void this.router.navigateByUrl(`/tabs/patients/${stored.mrNo}/assessment`);
+        },
+        error: (error: unknown) => {
+          this.saving.set(false);
+          this.errors.set([messageOf(error)]);
+        },
+      });
   }
 }

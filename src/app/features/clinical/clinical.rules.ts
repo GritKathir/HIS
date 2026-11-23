@@ -122,8 +122,8 @@ export function registrationErrors(patient: ClinicalPatient, today = new Date())
   if (patient.aadhaar && !/^\d{12}$/.test(patient.aadhaar)) errors.push('Aadhaar number must be 12 digits.');
   if (patient.whatsapp && !/^\d{10}$/.test(patient.whatsapp)) errors.push('WhatsApp number must be 10 digits.');
   for (const contact of patient.emergency) {
-    if (contact.number && !/^\d{10}$/.test(contact.number)) {
-      errors.push('Emergency numbers must be 10 digits.');
+    if (contact.number && !/^\d{5,15}$/.test(contact.number)) {
+      errors.push('Emergency numbers must be 5 to 15 digits.');
     }
   }
   if (patient.zipcode && !/^\d{6}$/.test(patient.zipcode)) errors.push('Zipcode must be 6 digits.');

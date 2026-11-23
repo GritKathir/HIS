@@ -6,7 +6,7 @@
 </ion-header>
 <ion-content>
   <form class="his-page clinical-page" [formGroup]="form" (ngSubmit)="save()">
-    <p class="his-lede">A doctor can create the patient here. Lists and the address come from the hospital service.</p>
+    <p class="his-lede">A doctor can create the patient here. Save sends the chart to the hospital service.</p>
     @if (catalog.loading()) {
     <p class="clinical-readonly">Loading hospital lists.</p>
     } @if (catalog.error(); as listError) {
@@ -165,7 +165,7 @@
     <div class="clinical-actions">
       @if (step() > 0) { <ion-button type="button" fill="outline" (click)="back()">Previous</ion-button> } @if (step() <
       steps.length - 1) { <ion-button type="button" (click)="next()">Next</ion-button> } @if (step() === steps.length -
-      1) { <ion-button type="submit">Save and assess</ion-button> }
+      1) { <ion-button type="submit" [disabled]="saving()">{{ saving() ? 'Saving' : 'Save and assess' }}</ion-button> }
     </div>
   </form>
 </ion-content>
