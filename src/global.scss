@@ -69,6 +69,7 @@ ion-progress-bar.his-loading {
   margin: 0;
   padding: var(--his-space-4);
   border: 1px solid var(--his-line);
+  border-top: 3px solid var(--his-celadon);
   border-radius: var(--his-radius-md);
   background: var(--his-paper-raised);
   box-shadow: var(--his-shadow-1);
@@ -96,6 +97,10 @@ ion-button,
 ion-tab-button,
 ion-segment-button {
   text-transform: none;
+}
+
+ion-button[fill='clear'] {
+  --color: var(--his-celadon-deep);
 }
 
 .his-state,

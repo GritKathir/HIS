@@ -13,9 +13,10 @@ ion-content.login {
   overflow: hidden;
   padding: calc(var(--his-space-6) + var(--ion-safe-area-top)) var(--his-space-5) var(--his-space-7);
   background:
-    radial-gradient(circle at 80% 20%, rgba(232, 196, 154, 0.18), transparent 28%),
-    #102029;
-  color: #f4efe6;
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.85), transparent 26%),
+    radial-gradient(circle at 88% 78%, rgba(26, 167, 255, 0.55), transparent 34%),
+    linear-gradient(165deg, #e9fffb 0%, #7af0e4 46%, #4eb6ff 100%);
+  color: #06424a;
 }
 
 .login-story-copy {
@@ -32,7 +33,7 @@ ion-content.login {
   width: min(28vw, 220px);
   height: min(28vw, 220px);
   overflow: hidden;
-  border: 1px solid rgba(231, 199, 161, 0.55);
+  border: 2px solid rgba(0, 150, 160, 0.55);
   border-radius: 50%;
   opacity: 0.9;
   pointer-events: none;
@@ -61,14 +62,14 @@ ion-content.login {
 .login-eyebrow,
 .his-kicker {
   margin: 0 0 var(--his-space-2);
-  color: var(--his-celadon);
+  color: var(--his-celadon-deep);
   font-size: var(--his-text-xs);
   font-weight: var(--his-weight-semibold);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.login-story .login-eyebrow { color: #e7c7a1; }
+.login-story .login-eyebrow { color: #007a8a; }
 
 .login-display {
   margin: 0 0 var(--his-space-4);
@@ -79,12 +80,12 @@ ion-content.login {
   letter-spacing: -0.03em;
 }
 
-.login-story p { margin: 0 0 var(--his-space-4); color: rgba(244, 239, 230, 0.82); }
+.login-story p { margin: 0 0 var(--his-space-4); color: #0b5560; }
 
 .login-steps {
   min-height: 1.6em;
   margin-top: var(--his-space-2);
-  color: #f4efe6;
+  color: #06424a;
   font-family: var(--his-font-display);
   font-size: var(--his-text-lg);
 }
