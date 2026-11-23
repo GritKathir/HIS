@@ -34,6 +34,7 @@ describe('AuthService', () => {
 
     const request = http.expectOne(environment.loginUrl);
     expect(request.request.headers.get('Content-Type')).toBe('text/plain');
+    expect(request.request.headers.get('Accept')).toBe('*/*');
     expect(String(request.request.body).startsWith('"')).toBe(false);
     expect(JSON.parse(decryptWire(String(request.request.body)))).toEqual(
       expect.objectContaining({
@@ -44,6 +45,7 @@ describe('AuthService', () => {
         type: 'doctor',
         flag: 'web',
         user_type: 'userid',
+        imei: '192.168.10.30',
       }),
     );
     request.flush(encryptForWire(JSON.stringify({

@@ -49,14 +49,12 @@ interface HospitalLoginResponse {
   }[];
 }
 
-const DEVICE_KEY = 'harvis.web-device';
-
 export function hospitalLoginBody(user: string, password: string): HospitalLoginBody {
   return {
     email: false,
     user: user.trim(),
     password,
-    imei: webDeviceId(),
+    imei: '192.168.10.30',
     country: 'IN',
     type: 'doctor',
     flag: 'web',
@@ -132,12 +130,3 @@ function usablePhoto(path: string | undefined): string | null {
   return `${new URL(environment.loginUrl).origin}${path}`;
 }
 
-function webDeviceId(): string {
-  const existing = localStorage.getItem(DEVICE_KEY);
-  if (existing) {
-    return existing;
-  }
-  const created = `web-${crypto.randomUUID()}`;
-  localStorage.setItem(DEVICE_KEY, created);
-  return created;
-}

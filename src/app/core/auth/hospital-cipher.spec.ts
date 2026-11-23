@@ -1,4 +1,8 @@
 import { decryptText, decryptWire, encryptForWire, encryptText } from './hospital-cipher';
+import { hospitalLoginBody } from './hospital-login';
+
+const postmanBody =
+  'dWM9UFkfS/FzK3wQFiqMlFRqtSMbOd3KTDmdVkHpZPOlpzvVjiq1xMvVRz0M5EO5WjfsG6Rz0MaDMxcvo4GXQfV6mlod3y1vC0m0mhKhwfMKDkSU+KmJik5W8TB4heTT4868XM8HE/1o6n7kKW4sxONQEuTuUDeGoii4zJmIKTIGp3H7RNdG0MHReBguvmEv';
 
 describe('hospital cipher', () => {
   it('returns the same text after encrypt and decrypt', () => {
@@ -6,6 +10,11 @@ describe('hospital cipher', () => {
     const cipher = encryptText(payload);
     expect(cipher.startsWith('{')).toBe(false);
     expect(decryptText(cipher)).toBe(payload);
+  });
+
+  it('matches the working Postman provlogn body', () => {
+    const cipher = encryptForWire(JSON.stringify(hospitalLoginBody('ssh.omnath', '123654')));
+    expect(cipher).toBe(postmanBody);
   });
 
   it('reads the raw ciphertext used on the wire', () => {

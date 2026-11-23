@@ -65,7 +65,7 @@ export class AuthService {
     return this.http
       .post(environment.loginUrl, payload, {
         responseType: 'text',
-        headers: { 'Content-Type': 'text/plain' },
+        headers: { 'Content-Type': 'text/plain', Accept: '*/*' },
       })
       .pipe(
       timeout(environment.apiTimeoutMs),
