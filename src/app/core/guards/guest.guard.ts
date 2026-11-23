@@ -15,6 +15,6 @@ export const guestGuard: CanActivateFn = async (route) => {
     return true;
   }
 
-  const returnUrl = safeReturnUrl(route.queryParamMap.get('returnUrl'), APP_ROUTES.dashboard);
+  const returnUrl = safeReturnUrl(route.queryParamMap.get('returnUrl'), APP_ROUTES.patients);
   return router.parseUrl(returnUrl);
 };

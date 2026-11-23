@@ -1,0 +1,202 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-button slot="start" fill="clear" [routerLink]="['/tabs/patients', mrNo(), 'rx']">Back</ion-button>
+    <ion-title>Write Rx</ion-title>
+    <ion-button slot="end" fill="clear" class="no-print" (click)="print()">Print</ion-button>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <form class="his-page clinical-page" [formGroup]="form" (ngSubmit)="save()">
+    <app-patient-header [patient]="patient()" />
+    <ion-checkbox formControlName="dictation">Dictation / conversation</ion-checkbox>
+    @if (errors().length) {
+    <ul class="clinical-errors">
+      @for (error of errors(); track error) {
+      <li>{{ error }}</li>
+      }
+    </ul>
+    }
+    <ion-checkbox formControlName="investigations">Investigations</ion-checkbox>
+    <ion-checkbox formControlName="medicalPrescription">Medical prescription</ion-checkbox>
+    @if (form.controls.investigations.value) {
+    <h2>Investigations</h2>
+    <ion-input label="Days" type="number" formControlName="days" labelPlacement="stacked" fill="outline"></ion-input>
+    <ion-input
+      label="Next visit"
+      type="date"
+      formControlName="nextVisit"
+      labelPlacement="stacked"
+      fill="outline"
+    ></ion-input>
+    <ion-checkbox formControlName="testForNextVisit">Test for next visit</ion-checkbox>
+    <div class="clinical-actions">
+      <ion-input label="Search tests" formControlName="search" labelPlacement="stacked" fill="outline"></ion-input>
+      <ion-button type="button" fill="clear" (click)="dictate()">Voice</ion-button>
+    </div>
+    <p class="clinical-label">Laboratory</p>
+    <div class="check-list">
+      @for (item of filteredLabs(); track item) {
+      <ion-checkbox [checked]="labs().includes(item)" (ionChange)="toggle('labs', item)">{{ item }}</ion-checkbox>
+      }
+    </div>
+    <p class="clinical-label">Radiology</p>
+    <div class="check-list">
+      @for (item of radiologyTests; track item) {
+      <ion-checkbox [checked]="scans().includes(item)" (ionChange)="toggle('scans', item)">{{ item }}</ion-checkbox>
+      }
+    </div>
+    <p class="clinical-label">Profiles and packages</p>
+    <div class="check-list">
+      @for (item of packages; track item) {
+      <ion-checkbox [checked]="packs().includes(item)" (ionChange)="toggle('packs', item)">{{ item }}</ion-checkbox>
+      }
+    </div>
+    <p>Selected: {{ labs().concat(scans()).join(', ') || 'None' }}</p>
+    }
+    <h2>Vitals</h2>
+    <app-vitals-form
+      [group]="form.controls.vitals"
+      [full]="false"
+      [age]="patient()?.age ?? 0"
+      [gender]="patient()?.gender ?? ''"
+    />
+    <ion-textarea
+      label="CVS"
+      formControlName="cvs"
+      labelPlacement="stacked"
+      fill="outline"
+      autoGrow="true"
+    ></ion-textarea>
+    <ion-textarea
+      label="Abdomen"
+      formControlName="abdomen"
+      labelPlacement="stacked"
+      fill="outline"
+      autoGrow="true"
+    ></ion-textarea>
+    <span class="clinical-label">Rx option</span>
+    <div class="clinical-actions">
+      <ion-button type="button" fill="outline" (click)="applyOption('auto')">Auto Rx</ion-button>
+      <ion-button type="button" fill="outline" (click)="applyOption('refill')">Refill</ion-button>
+      <ion-button type="button" fill="outline" (click)="applyOption('previous')">Previous Rx</ion-button>
+      <ion-button type="button" fill="outline" (click)="applyOption('preferred')">Preferred Rx</ion-button>
+    </div>
+    <app-rich-text label="Complaints" formControlName="complaints"></app-rich-text>
+    <app-rich-text label="Diagnosis" [required]="true" formControlName="diagnosis"></app-rich-text>
+    <ion-select
+      label="ICD code"
+      interface="popover"
+      formControlName="icdCode"
+      (ionChange)="applyIcd($event.detail.value)"
+    >
+      @for (item of icd; track item.code) { <ion-select-option [value]="item.code">{{ item.code }}</ion-select-option> }
+    </ion-select>
+    <ion-textarea
+      label="ICD description"
+      formControlName="icdDescription"
+      labelPlacement="stacked"
+      fill="outline"
+      autoGrow="true"
+    ></ion-textarea>
+    <h2>Medicine details</h2>
+    <ion-checkbox formControlName="noMedicines">No medicines</ion-checkbox>
+    <ion-checkbox formControlName="newMedicine">New medicine</ion-checkbox>
+    @if (!form.controls.noMedicines.value) {
+    <ion-input label="Medicine name" formControlName="name" labelPlacement="stacked" fill="outline"></ion-input>
+    <p class="his-note">{{ medicineNames.join(', ') }}</p>
+    <div class="dose-row">
+      <ion-input
+        label="Duration"
+        type="number"
+        formControlName="duration"
+        labelPlacement="stacked"
+        fill="outline"
+      ></ion-input>
+      <ion-select label="Unit" interface="popover" formControlName="durationUnit">
+        @for (item of units; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+      </ion-select>
+    </div>
+    <ion-select label="Intake" interface="popover" formControlName="intake">
+      @for (item of intakes; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    <ion-input label="Min" type="number" formControlName="min" labelPlacement="stacked" fill="outline"></ion-input>
+    <ion-select label="Route" interface="popover" formControlName="route">
+      @for (item of routes; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    <ion-select label="Intake session" interface="popover" formControlName="session">
+      @for (item of sessions; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    <div class="dose-row">
+      <ion-input
+        label="Morning"
+        type="number"
+        formControlName="morning"
+        labelPlacement="stacked"
+        fill="outline"
+      ></ion-input>
+      <ion-input
+        label="Afternoon"
+        type="number"
+        formControlName="afternoon"
+        labelPlacement="stacked"
+        fill="outline"
+      ></ion-input>
+      <ion-input
+        label="Evening"
+        type="number"
+        formControlName="evening"
+        labelPlacement="stacked"
+        fill="outline"
+      ></ion-input>
+      <ion-input
+        label="Night"
+        type="number"
+        formControlName="night"
+        labelPlacement="stacked"
+        fill="outline"
+      ></ion-input>
+    </div>
+    <app-rich-text label="Note" formControlName="note"></app-rich-text>
+    <ion-button type="button" (click)="addMedicine()">{{ editing() ? 'Update medicine' : 'Add medicine' }}</ion-button>
+    <table class="clinical-table">
+      <thead>
+        <tr>
+          <th>Medicine</th>
+          <th>Duration</th>
+          <th>Session</th>
+          <th>Route</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of medicines(); track item.id) {
+        <tr>
+          <td>{{ item.name }}</td>
+          <td>{{ item.duration }} {{ item.durationUnit }}</td>
+          <td>{{ item.morning }}-{{ item.afternoon }}-{{ item.evening }}-{{ item.night }}</td>
+          <td>{{ item.route }}</td>
+          <td>
+            <button type="button" (click)="edit(item)">Edit</button>
+            <button type="button" (click)="remove(item.id)">Delete</button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    }
+    <ion-input
+      label="Preferred pharmacy"
+      formControlName="pharmacy"
+      labelPlacement="stacked"
+      fill="outline"
+    ></ion-input>
+    <ion-input
+      label="Preferred pharmacy address"
+      formControlName="pharmacyAddress"
+      labelPlacement="stacked"
+      fill="outline"
+    ></ion-input>
+    <app-rich-text label="Instructions" formControlName="instructions"></app-rich-text>
+    <ion-button type="submit">Save</ion-button>
+  </form>
+</ion-content>

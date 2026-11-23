@@ -1,10 +1,12 @@
 import { addIcons } from 'ionicons';
 import {
+  bedOutline,
   bluetoothOutline,
   cameraOutline,
   logOutOutline,
   medkitOutline,
   moonOutline,
+  peopleOutline,
   personOutline,
   settingsOutline,
   sunnyOutline,
@@ -12,7 +14,9 @@ import {
 
 export function registerIcons(): void {
   addIcons({
+    bedOutline,
     bluetoothOutline,
+    peopleOutline,
     cameraOutline,
     logOutOutline,
     medkitOutline,

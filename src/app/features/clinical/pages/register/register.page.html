@@ -1,0 +1,146 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-button slot="start" fill="clear" routerLink="/tabs/patients">Back</ion-button>
+    <ion-title>Register patient</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <form class="his-page clinical-page" [formGroup]="form" (ngSubmit)="save()">
+    <p class="his-lede">A doctor can create the patient here. The MR number is issued when you save.</p>
+    <div class="step-row" role="tablist">
+      @for (name of steps; track name; let index = $index) {
+      <button type="button" [class.is-selected]="step() === index" (click)="step.set(index)">
+        {{ index + 1 }}. {{ name }}
+      </button>
+      }
+    </div>
+    @if (errors().length) {
+    <ul class="clinical-errors">
+      @for (error of errors(); track error) {
+      <li>{{ error }}</li>
+      }
+    </ul>
+    } @switch (step()) { @case (0) {
+    <div class="clinical-actions">
+      <ion-button type="button" fill="outline" (click)="takePhoto()">Take photo</ion-button>
+    </div>
+    @if (photo()) { <img [src]="photo()" alt="" width="72" height="72" /> }
+    <ion-select label="Salutation *" interface="popover" formControlName="salutation">
+      @for (item of salutations; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    <ion-input label="First name *" formControlName="firstName" labelPlacement="stacked" fill="outline"></ion-input>
+    <ion-input label="Middle name" formControlName="middleName" labelPlacement="stacked" fill="outline"></ion-input>
+    <ion-input label="Last name *" formControlName="lastName" labelPlacement="stacked" fill="outline"></ion-input>
+    <ion-input
+      label="Date of birth *"
+      type="date"
+      formControlName="dob"
+      labelPlacement="stacked"
+      fill="outline"
+    ></ion-input>
+    <p class="clinical-readonly">Age {{ age() ?? '—' }} (from the date of birth)</p>
+    <ion-select label="Gender *" interface="popover" formControlName="gender">
+      @for (item of genders; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    <ion-input
+      label="Mobile number *"
+      type="tel"
+      inputmode="numeric"
+      maxlength="10"
+      formControlName="mobile"
+      labelPlacement="stacked"
+      fill="outline"
+    ></ion-input>
+    } @case (1) {
+    <ion-input label="Email" type="email" formControlName="email" labelPlacement="stacked" fill="outline"></ion-input>
+    <ion-input
+      label="Aadhaar number"
+      inputmode="numeric"
+      maxlength="12"
+      formControlName="aadhaar"
+      labelPlacement="stacked"
+      fill="outline"
+    ></ion-input>
+    <ion-input
+      label="WhatsApp number"
+      inputmode="numeric"
+      maxlength="10"
+      formControlName="whatsapp"
+      labelPlacement="stacked"
+      fill="outline"
+    ></ion-input>
+    <ion-input label="Passport number" formControlName="passport" labelPlacement="stacked" fill="outline"></ion-input>
+    } @case (2) {
+    <h2>Emergency contact 1</h2>
+    <ion-select label="Relation" interface="popover" formControlName="relation1">
+      @for (item of relations; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    <ion-input label="Name" formControlName="name1" labelPlacement="stacked" fill="outline"></ion-input>
+    <ion-input
+      label="Number"
+      inputmode="numeric"
+      maxlength="10"
+      formControlName="number1"
+      labelPlacement="stacked"
+      fill="outline"
+    ></ion-input>
+    <h2>Emergency contact 2</h2>
+    <ion-select label="Relation" interface="popover" formControlName="relation2">
+      @for (item of relations; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    <ion-input label="Name" formControlName="name2" labelPlacement="stacked" fill="outline"></ion-input>
+    <ion-input
+      label="Number"
+      inputmode="numeric"
+      maxlength="10"
+      formControlName="number2"
+      labelPlacement="stacked"
+      fill="outline"
+    ></ion-input>
+    } @case (3) {
+    <ion-select label="Blood group" interface="popover" formControlName="bloodGroup">
+      @for (item of bloodGroups; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    <ion-select label="Primary language" interface="popover" formControlName="language">
+      @for (item of languages; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    <app-yes-no label="Willing to donate blood" formControlName="donateBlood"></app-yes-no>
+    } @case (4) {
+    <span class="clinical-label">Upload ID proof</span>
+    <input type="file" accept="image/*,.pdf" (change)="onId($event)" />
+    @if (idProofName) {
+    <p>Attached {{ idProofName }}</p>
+    } } @case (5) {
+    <ion-input label="Address 1" formControlName="address1" labelPlacement="stacked" fill="outline"></ion-input>
+    <ion-input label="Address 2" formControlName="address2" labelPlacement="stacked" fill="outline"></ion-input>
+    <ion-input
+      label="Zipcode"
+      inputmode="numeric"
+      maxlength="6"
+      formControlName="zipcode"
+      labelPlacement="stacked"
+      fill="outline"
+    ></ion-input>
+    <ion-input label="Location *" formControlName="location" labelPlacement="stacked" fill="outline"></ion-input>
+    <ion-select label="State" interface="popover" formControlName="state">
+      @for (item of states; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    <ion-select label="District / city" interface="popover" formControlName="district">
+      @for (item of districts[form.controls.state.value] ?? []; track item) {
+      <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    <ion-select label="Country" interface="popover" formControlName="country">
+      @for (item of countries; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    <ion-select label="Referral channel" interface="popover" formControlName="referralChannel">
+      @for (item of channels; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    } }
+
+    <div class="clinical-actions">
+      @if (step() > 0) { <ion-button type="button" fill="outline" (click)="back()">Previous</ion-button> } @if (step() <
+      steps.length - 1) { <ion-button type="button" (click)="next()">Next</ion-button> } @if (step() === steps.length -
+      1) { <ion-button type="submit">Save and assess</ion-button> }
+    </div>
+  </form>
+</ion-content>

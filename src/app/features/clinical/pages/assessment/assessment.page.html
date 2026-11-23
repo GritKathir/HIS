@@ -1,0 +1,92 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-button slot="start" fill="clear" routerLink="/tabs/patients">Back</ion-button>
+    <ion-title>Assessment</ion-title>
+    <ion-button slot="end" fill="clear" class="no-print" (click)="print()">Print</ion-button>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <form class="his-page clinical-page" [formGroup]="form" (ngSubmit)="save(false)">
+    <app-patient-header [patient]="patient()" />
+    @if (errors().length) {
+    <ul class="clinical-errors">
+      @for (error of errors(); track error) {
+      <li>{{ error }}</li>
+      }
+    </ul>
+    }
+    <app-yes-no label="Visit type, in-patient when Yes" formControlName="inpatient"></app-yes-no>
+    <p class="his-note">No keeps this visit out-patient. Yes admits the patient to a ward and bed.</p>
+    <app-rich-text label="Complaints" [required]="true" formControlName="complaints"></app-rich-text>
+    <app-rich-text label="Past medical history" formControlName="pastMedical"></app-rich-text>
+    <app-rich-text label="Past surgical history" formControlName="pastSurgical"></app-rich-text>
+    <app-rich-text label="Past investigations" formControlName="pastInvestigations"></app-rich-text>
+    <app-pain-scale formControlName="pain"></app-pain-scale>
+    <span class="clinical-label">Comorbidities</span>
+    <div class="tag-row">
+      @for (item of options; track item) {
+      <button type="button" [class.is-selected]="comorbidities().includes(item)" (click)="toggleComorbidity(item)">
+        {{ item }}
+      </button>
+      }
+    </div>
+    <ion-input label="Bowel" formControlName="bowel" labelPlacement="stacked" fill="outline"></ion-input>
+    <ion-input label="Bladder" formControlName="bladder" labelPlacement="stacked" fill="outline"></ion-input>
+    <ion-input label="Sleep" formControlName="sleep" labelPlacement="stacked" fill="outline"></ion-input>
+    <app-yes-no label="Alcohol" formControlName="alcohol"></app-yes-no>
+    <app-yes-no label="Smoking" formControlName="smoking"></app-yes-no>
+    <app-yes-no label="Gutka / Areca" formControlName="gutka"></app-yes-no>
+    <app-yes-no label="Exercise" formControlName="exercise"></app-yes-no>
+    <app-rich-text label="Diet" formControlName="diet"></app-rich-text>
+    <app-rich-text label="General examination" formControlName="generalExamination"></app-rich-text>
+    <app-yes-no label="Allergies" formControlName="allergies"></app-yes-no>
+    @if (form.controls.allergies.value) {
+    <ion-input
+      label="Allergy details"
+      formControlName="allergyNote"
+      labelPlacement="stacked"
+      fill="outline"
+    ></ion-input>
+    }
+    <h2>Vitals</h2>
+    <app-vitals-form [group]="form.controls.vitals" [age]="patient()?.age ?? 0" [gender]="patient()?.gender ?? ''" />
+    <h2>Systemic examination</h2>
+    @for (system of systems(); track $index) {
+    <ion-input
+      [label]="system.name"
+      [value]="system.finding"
+      (ionInput)="system.finding = $event.detail.value ?? ''"
+      labelPlacement="stacked"
+      fill="outline"
+    ></ion-input>
+    }
+    <ion-button type="button" fill="clear" (click)="addSystem()">Add system</ion-button>
+    <app-rich-text label="Local examination" formControlName="localExamination"></app-rich-text>
+    <app-rich-text label="Provisional diagnosis" formControlName="provisionalDiagnosis"></app-rich-text>
+    <app-rich-text label="Line of management" formControlName="lineOfManagement"></app-rich-text>
+    <app-rich-text label="Others" formControlName="others"></app-rich-text>
+    <ion-checkbox formControlName="referral">Referral</ion-checkbox>
+    <ion-checkbox formControlName="assign">Assign</ion-checkbox>
+    @if (form.controls.referral.value || form.controls.assign.value) {
+    <ion-select label="Specialization" interface="popover" formControlName="specialization">
+      @for (item of specialities; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    <ion-select label="Doctor" interface="popover" formControlName="assignedDoctor">
+      @for (item of doctors(); track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    } @if (form.controls.inpatient.value) {
+    <ion-select label="Ward" interface="popover" formControlName="ward">
+      @for (item of wards; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    <ion-select label="Bed" interface="popover" formControlName="bed">
+      @for (item of beds(); track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+    </ion-select>
+    }
+    <ion-checkbox formControlName="investigations">Investigations</ion-checkbox>
+    <ion-checkbox formControlName="medicalPrescription">Medical prescription</ion-checkbox>
+    <div class="clinical-actions">
+      <ion-button type="submit">Save</ion-button>
+      <ion-button type="button" fill="outline" (click)="save(true)">Save and write Rx</ion-button>
+    </div>
+  </form>
+</ion-content>

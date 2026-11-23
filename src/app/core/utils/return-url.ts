@@ -1,6 +1,6 @@
 import { APP_ROUTES } from '../constants/routes';
 
-export function safeReturnUrl(value: string | null | undefined, fallback: string = APP_ROUTES.dashboard): string {
+export function safeReturnUrl(value: string | null | undefined, fallback: string = APP_ROUTES.patients): string {
   if (!value) {
     return fallback;
   }

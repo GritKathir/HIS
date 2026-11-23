@@ -14,7 +14,9 @@ Development uses a mock hospital API, so the app runs without a backend.
 
 The demonstration staff member is Dr. Ananya Rao (`ananya.rao@harvis.health`). The password is filled by that button and is accepted only while `useMockApi` is true. Production builds turn the mock API off.
 
-From the ward board you can open a patient, update a staff photo, switch the theme, and sign out. The patient route `/tabs/dashboard/patients/p-1001` is a deep link. Native builds also accept `harvis://tabs/dashboard/patients/p-1001`.
+After sign-in the doctor opens the patient list. Register patient creates a profile and issues an MR number (`SSH` plus six digits), then opens Assessment. An out-patient visit can continue to Write Rx, the prescription list, and a printable View Rx. Choosing in-patient requires a free bed and opens the in-patient record, where daily care, reports, and discharge are recorded. Discharge releases the bed.
+
+The older ward-board route `/tabs/dashboard` is still available. Native builds also accept `harvis://tabs/dashboard/patients/p-1001`.
 
 ## Stack
 
