@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { environment } from '../../../environments/environment';
-import { decryptText, encryptText } from '../auth/hospital-cipher';
+import { decryptWire, encryptForWire, encryptText } from '../auth/hospital-cipher';
 
 import { AuthService } from './auth.service';
 
@@ -34,7 +34,7 @@ describe('AuthService', () => {
 
     const request = http.expectOne(environment.loginUrl);
     expect(request.request.headers.get('Content-Type')).toContain('text/plain');
-    expect(JSON.parse(decryptText(String(request.request.body)))).toEqual(
+    expect(JSON.parse(decryptWire(String(request.request.body)))).toEqual(
       expect.objectContaining({
         email: false,
         user: 'ssh.omnath',
@@ -45,7 +45,7 @@ describe('AuthService', () => {
         user_type: 'userid',
       }),
     );
-    request.flush(encryptText(JSON.stringify({
+    request.flush(encryptForWire(JSON.stringify({
       flag: 'true',
       user_id: '718',
       first_name: 'OMANN',

@@ -65,7 +65,9 @@ export function hospitalLoginBody(user: string, password: string): HospitalLogin
 }
 
 export function sessionFromHospitalLogin(response: HospitalLoginResponse, userId: string): AuthSession {
-  if (String(response.flag) !== 'true' || !response.user_id) {
+  const flag = String(response.flag).toLowerCase();
+  const accepted = flag === 'true' || flag === '1';
+  if (!accepted || !response.user_id) {
     throw new Error(response.message || 'The user id or password is not recognized.');
   }
 

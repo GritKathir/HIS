@@ -8,6 +8,34 @@ export function encryptText(text: string): string {
   return CryptoJS.AES.encrypt(text, key, { iv }).toString();
 }
 
+/** Quoted ciphertext, the text/plain body Postman sends to usrlogn. */
+export function encryptForWire(text: string): string {
+  return JSON.stringify(encryptText(text));
+}
+
+/** Accepts a quoted ciphertext, a raw ciphertext, or plaintext JSON. */
+export function decryptWire(body: string | null | undefined): string {
+  const trimmed = body?.trim() ?? '';
+  if (!trimmed) {
+    return '';
+  }
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    return trimmed;
+  }
+  let cipher = trimmed;
+  if (trimmed.startsWith('"')) {
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      if (typeof parsed === 'string') {
+        cipher = parsed;
+      }
+    } catch {
+      cipher = trimmed.slice(1, -1);
+    }
+  }
+  return decryptText(cipher);
+}
+
 export function decryptText(text: string | null | undefined): string {
   if (text === undefined || text === null || text === '') {
     return '';
