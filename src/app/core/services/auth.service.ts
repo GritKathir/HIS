@@ -58,7 +58,10 @@ export class AuthService {
   }
 
   login(credentials: LoginRequest): Observable<AuthSession> {
-    const payload = encryptForWire(JSON.stringify(hospitalLoginBody(credentials.user, credentials.password)));
+    const plain = hospitalLoginBody(credentials.user, credentials.password);
+    console.info('Login URL', environment.loginUrl);
+    console.info('Login payload before encrypt', plain);
+    const payload = encryptForWire(JSON.stringify(plain));
     return this.http
       .post(environment.loginUrl, payload, {
         responseType: 'text',
