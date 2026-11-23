@@ -23,6 +23,22 @@ export const routes: Routes = [
         loadComponent: () => import('./features/clinical/pages/register/register.page').then((m) => m.RegisterPage),
       },
       {
+        path: 'patients/:mrNo/summary',
+        loadComponent: () =>
+          import('./features/clinical/pages/summary/case-summary.page').then((m) => m.CaseSummaryPage),
+      },
+      {
+        path: 'appointments',
+        loadComponent: () =>
+          import('./features/clinical/pages/appointments/appointments.page').then((m) => m.AppointmentsPage),
+      },
+      {
+        path: 'appointments/book',
+        data: { book: true },
+        loadComponent: () =>
+          import('./features/clinical/pages/appointments/appointments.page').then((m) => m.AppointmentsPage),
+      },
+      {
         path: 'patients/:mrNo/assessment',
         loadComponent: () =>
           import('./features/clinical/pages/assessment/assessment.page').then((m) => m.AssessmentPage),

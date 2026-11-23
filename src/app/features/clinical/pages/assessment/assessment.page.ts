@@ -80,6 +80,23 @@ export class AssessmentPage {
     generalExamination: [''],
     allergies: [false],
     allergyNote: [''],
+    maritalStatus: ['Married'],
+    marriageDuration: [''],
+    occupation: [''],
+    husbandName: [''],
+    husbandAge: [''],
+    husbandOccupation: [''],
+    maleConcerns: [''],
+    femaleConcerns: [''],
+    relationship: [''],
+    menses: [''],
+    lastMenstrualPeriod: [''],
+    cycleFrequency: [''],
+    maleDiagnosis: [''],
+    femaleDiagnosis: [''],
+    followUp: [''],
+    visitPurpose: [''],
+    investigationsNote: [''],
     vitals: this.formBuilder.nonNullable.group(vitalsControls()),
     localExamination: [''],
     provisionalDiagnosis: [''],
@@ -156,6 +173,23 @@ export class AssessmentPage {
       generalExamination: value.generalExamination,
       allergies: value.allergies,
       allergyNote: value.allergyNote,
+      maritalStatus: value.maritalStatus,
+      marriageDuration: value.marriageDuration,
+      occupation: value.occupation,
+      husbandName: value.husbandName,
+      husbandAge: value.husbandAge,
+      husbandOccupation: value.husbandOccupation,
+      maleConcerns: value.maleConcerns,
+      femaleConcerns: value.femaleConcerns,
+      relationship: value.relationship,
+      menses: value.menses,
+      lastMenstrualPeriod: value.lastMenstrualPeriod,
+      cycleFrequency: value.cycleFrequency,
+      maleDiagnosis: value.maleDiagnosis,
+      femaleDiagnosis: value.femaleDiagnosis,
+      followUp: value.followUp,
+      visitPurpose: value.visitPurpose,
+      investigationsNote: value.investigationsNote,
       vitals: readVitals(value.vitals, patient.age, patient.gender),
       systems: this.systems(),
       localExamination: value.localExamination,
@@ -182,7 +216,9 @@ export class AssessmentPage {
       void this.router.navigateByUrl(`/tabs/patients/${patient.mrNo}/rx/new`);
       return;
     }
-    void this.router.navigateByUrl(value.inpatient ? `/tabs/ward/${patient.mrNo}` : '/tabs/patients');
+    void this.router.navigateByUrl(
+      value.inpatient ? `/tabs/ward/${patient.mrNo}` : `/tabs/patients/${patient.mrNo}/summary`,
+    );
   }
 
   private hydrate(): void {

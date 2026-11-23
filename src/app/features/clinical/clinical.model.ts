@@ -82,6 +82,23 @@ export interface AssessmentRecord {
   generalExamination: string;
   allergies: boolean;
   allergyNote: string;
+  maritalStatus: string;
+  marriageDuration: string;
+  occupation: string;
+  husbandName: string;
+  husbandAge: string;
+  husbandOccupation: string;
+  maleConcerns: string;
+  femaleConcerns: string;
+  relationship: string;
+  menses: string;
+  lastMenstrualPeriod: string;
+  cycleFrequency: string;
+  maleDiagnosis: string;
+  femaleDiagnosis: string;
+  followUp: string;
+  visitPurpose: string;
+  investigationsNote: string;
   vitals: Vitals;
   systems: SystemFinding[];
   localExamination: string;
@@ -190,6 +207,21 @@ export interface FluidEntry {
   fluidType: string;
   fluid: string;
   amount: number;
+}
+
+export interface ClinicAppointment {
+  id: string;
+  mrNo: string;
+  date: string;
+  visitKind: 'new' | 'follow-up';
+  source: 'walk-in' | 'telephone' | 'hotline';
+  department: string;
+  doctor: string;
+  purpose: string;
+  complaints: string;
+  referral: string;
+  token: string;
+  status: 'booked' | 'visited' | 'missed';
 }
 
 export interface ClinicalDocument {

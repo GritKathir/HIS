@@ -3,6 +3,7 @@ import type {
   AssessmentRecord,
   BedSlot,
   ClinicalDocument,
+  ClinicAppointment,
   ClinicalPatient,
   DoctorVisit,
   FluidEntry,
@@ -22,6 +23,7 @@ export interface RegistrySnapshot {
   prescriptions: PrescriptionRecord[];
   admissions: AdmissionRecord[];
   beds: BedSlot[];
+  appointments: ClinicAppointment[];
 }
 
 const STORAGE_KEY = 'harvis.clinical.v1';
@@ -34,6 +36,7 @@ export class ClinicalRegistry {
   prescriptions: PrescriptionRecord[] = [];
   admissions: AdmissionRecord[] = [];
   beds: BedSlot[] = [];
+  appointments: ClinicAppointment[] = [];
 
   constructor(private readonly storage: Storage | null = null) {
     if (!this.restore()) {
@@ -261,6 +264,7 @@ export class ClinicalRegistry {
         prescriptions: this.prescriptions,
         admissions: this.admissions,
         beds: this.beds,
+        appointments: this.appointments,
       } satisfies RegistrySnapshot),
     );
   }
@@ -277,6 +281,7 @@ export class ClinicalRegistry {
       this.prescriptions = data.prescriptions;
       this.admissions = data.admissions;
       this.beds = data.beds;
+      this.appointments = data.appointments ?? [];
       return true;
     } catch {
       return false;
@@ -296,6 +301,27 @@ export class ClinicalRegistry {
     this.admissions = [meeraAdmission(), fatimaAdmission()];
     this.assessments = [meeraAssessment()];
     this.prescriptions = [meeraRx()];
+    this.appointments = [
+      {
+        id: 'apt-seed',
+        mrNo: 'SSH000017',
+        date: '2026-11-23',
+        visitKind: 'follow-up',
+        source: 'walk-in',
+        department: 'Cardiology',
+        doctor: 'Ananya Rao',
+        purpose: 'Review potassium',
+        complaints: 'Breathlessness',
+        referral: 'Walk-in',
+        token: 'Token',
+        status: 'visited',
+      },
+    ];
+  }
+
+  saveAppointment(item: ClinicAppointment): void {
+    this.appointments = [item, ...this.appointments.filter((row) => row.id !== item.id)];
+    this.persist();
   }
 }
 
@@ -489,6 +515,23 @@ function meeraAssessment(): AssessmentRecord {
     generalExamination: '',
     allergies: false,
     allergyNote: '',
+    maritalStatus: 'Married',
+    marriageDuration: '2Y',
+    occupation: 'Homemaker',
+    husbandName: 'Ravi',
+    husbandAge: '40',
+    husbandOccupation: 'Driver',
+    maleConcerns: '',
+    femaleConcerns: '',
+    relationship: 'Good',
+    menses: 'Regular',
+    lastMenstrualPeriod: '',
+    cycleFrequency: '',
+    maleDiagnosis: '',
+    femaleDiagnosis: '',
+    followUp: '',
+    visitPurpose: 'Review',
+    investigationsNote: 'Repeat potassium this hour.',
     vitals: { ...emptyVitals(), systolic: 128, diastolic: 76, pr: 88, tempF: 98.6, spo2: 97 },
     systems: defaultSystems(),
     localExamination: '',

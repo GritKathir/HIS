@@ -4,6 +4,7 @@ import type {
   AdmissionRecord,
   AssessmentRecord,
   ClinicalDocument,
+  ClinicAppointment,
   ClinicalPatient,
   PrescriptionRecord,
 } from './clinical.model';
@@ -97,6 +98,16 @@ export class ClinicalStore {
     const result = this.registry.addDocument(mrNo, document);
     this.touch();
     return result;
+  }
+
+  appointments(): ClinicAppointment[] {
+    this.revision();
+    return [...this.registry.appointments];
+  }
+
+  saveAppointment(item: ClinicAppointment): void {
+    this.registry.saveAppointment(item);
+    this.touch();
   }
 
   recordConsent(mrNo: string): void {

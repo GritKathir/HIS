@@ -25,6 +25,13 @@ const LINKS: readonly RailLink[] = [
     icon: 'people-outline',
     group: 'Clinical',
   },
+  {
+    href: '/tabs/appointments',
+    label: 'Appointments',
+    hint: 'Book and open a visit',
+    icon: 'calendar-outline',
+    group: 'Clinical',
+  },
   { href: '/tabs/ward', label: 'Ward', hint: 'Beds and inpatients', icon: 'bed-outline', group: 'Clinical' },
   { href: '/tabs/profile', label: 'Profile', hint: 'Licence and speciality', icon: 'person-outline', group: 'Account' },
   {
@@ -36,7 +43,14 @@ const LINKS: readonly RailLink[] = [
   },
 ];
 
-const TOP_LEVEL = new Set(['/tabs/patients', '/tabs/ward', '/tabs/profile', '/tabs/settings', '/tabs/dashboard']);
+const TOP_LEVEL = new Set([
+  '/tabs/patients',
+  '/tabs/appointments',
+  '/tabs/ward',
+  '/tabs/profile',
+  '/tabs/settings',
+  '/tabs/dashboard',
+]);
 
 @Component({
   selector: 'app-tabs',

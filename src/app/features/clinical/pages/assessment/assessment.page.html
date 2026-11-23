@@ -2,6 +2,9 @@
   <ion-toolbar>
     <ion-button slot="start" fill="clear" routerLink="/tabs/patients">Back</ion-button>
     <ion-title>Assessment</ion-title>
+    <ion-button slot="end" fill="clear" class="no-print" [routerLink]="['/tabs/patients', mrNo(), 'summary']"
+      >Summary</ion-button
+    >
     <ion-button slot="end" fill="clear" class="no-print" (click)="print()">Print</ion-button>
   </ion-toolbar>
 </ion-header>
@@ -82,6 +85,68 @@
       @for (item of beds(); track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
     </ion-select>
     }
+    <h2>Personal and case summary</h2>
+    <div class="clinical-grid">
+      <ion-input
+        label="Marital status"
+        formControlName="maritalStatus"
+        labelPlacement="stacked"
+        fill="outline"
+      ></ion-input>
+      <ion-input
+        label="Marriage / infertility duration"
+        formControlName="marriageDuration"
+        labelPlacement="stacked"
+        fill="outline"
+      ></ion-input>
+      <ion-input label="Occupation" formControlName="occupation" labelPlacement="stacked" fill="outline"></ion-input>
+      <ion-input label="Husband name" formControlName="husbandName" labelPlacement="stacked" fill="outline"></ion-input>
+      <ion-input label="Husband age" formControlName="husbandAge" labelPlacement="stacked" fill="outline"></ion-input>
+      <ion-input
+        label="Husband occupation"
+        formControlName="husbandOccupation"
+        labelPlacement="stacked"
+        fill="outline"
+      ></ion-input>
+      <ion-input
+        label="Relationship with partner"
+        formControlName="relationship"
+        labelPlacement="stacked"
+        fill="outline"
+      ></ion-input>
+      <ion-input label="Menses" formControlName="menses" labelPlacement="stacked" fill="outline"></ion-input>
+      <ion-input
+        label="Last menstrual period"
+        type="date"
+        formControlName="lastMenstrualPeriod"
+        labelPlacement="stacked"
+        fill="outline"
+      ></ion-input>
+      <ion-input
+        label="Cycle frequency"
+        formControlName="cycleFrequency"
+        labelPlacement="stacked"
+        fill="outline"
+      ></ion-input>
+      <ion-input
+        label="Follow up"
+        type="date"
+        formControlName="followUp"
+        labelPlacement="stacked"
+        fill="outline"
+      ></ion-input>
+      <ion-input
+        label="Visit purpose"
+        formControlName="visitPurpose"
+        labelPlacement="stacked"
+        fill="outline"
+      ></ion-input>
+    </div>
+    <app-rich-text label="Male concerns" formControlName="maleConcerns"></app-rich-text>
+    <app-rich-text label="Female concerns" formControlName="femaleConcerns"></app-rich-text>
+    <app-rich-text label="Male final diagnosis" formControlName="maleDiagnosis"></app-rich-text>
+    <app-rich-text label="Female final diagnosis" formControlName="femaleDiagnosis"></app-rich-text>
+    <app-rich-text label="Medical investigations note" formControlName="investigationsNote"></app-rich-text>
     <ion-checkbox formControlName="investigations">Investigations</ion-checkbox>
     <ion-checkbox formControlName="medicalPrescription">Medical prescription</ion-checkbox>
     <div class="clinical-actions">

@@ -1,0 +1,48 @@
+.appt-nav,
+.appt-weekdays,
+.appt-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.appt-nav {
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+}
+
+.appt-nav h1 {
+  margin: 0;
+  text-align: center;
+}
+
+.appt-weekdays {
+  color: var(--his-ink-soft);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.appt-day {
+  min-height: 72px;
+  border: 1px solid var(--his-line);
+  border-radius: 12px;
+  background: #ffffff;
+  color: inherit;
+  text-align: left;
+  padding: 6px;
+}
+
+.appt-day strong,
+.appt-day span {
+  display: block;
+}
+
+.appt-day span {
+  color: var(--his-ink-soft);
+  font-size: 0.72rem;
+}
+
+.appt-day.is-selected {
+  border-color: var(--his-celadon);
+  background: rgba(0, 179, 164, 0.12);
+}

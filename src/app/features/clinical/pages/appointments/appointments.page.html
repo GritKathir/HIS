@@ -1,0 +1,112 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ booking() ? 'Appointment' : 'Appointments' }}</ion-title>
+    @if (!booking()) {
+    <ion-button slot="end" routerLink="/tabs/appointments/book">New</ion-button>
+    } @else {
+    <ion-button slot="end" fill="clear" routerLink="/tabs/appointments">Calendar</ion-button>
+    }
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <div class="his-page clinical-page">
+    @if (!booking()) {
+    <div class="appt-nav">
+      <ion-button fill="clear" (click)="shift(-1)">Previous</ion-button>
+      <h1>{{ monthLabel() }}</h1>
+      <ion-button fill="clear" (click)="shift(1)">Next</ion-button>
+    </div>
+    <p class="his-lede">Book a visit, then open the assessment for that patient.</p>
+    <div class="appt-weekdays">
+      @for (name of ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; track name) {
+      <span>{{ name }}</span>
+      }
+    </div>
+    @for (week of weeks(); track $index) {
+    <div class="appt-week">
+      @for (day of week; track $index) {
+      <button type="button" class="appt-day" [class.is-selected]="sameDay(day)" (click)="choose(day)">
+        @if (day) {
+        <strong>{{ day.getDate() }}</strong>
+        @if (count(day); as tally) {
+        <span>{{ tally.total }} booked</span>
+        <span>{{ tally.visited }} visited</span>
+        } }
+      </button>
+      }
+    </div>
+    }
+    <h2>{{ formatDisplayDate(selected()) }}</h2>
+    @for (item of dayList(); track item.id) {
+    <a class="patient-card his-glass" [routerLink]="['/tabs/patients', item.mrNo, 'assessment']">
+      <strong>{{ item.mrNo }} · {{ patientName(item.mrNo) }}</strong>
+      <span>{{ item.visitKind }} · {{ item.source }} · {{ item.department }}</span>
+      <span>{{ item.purpose || item.complaints || 'No purpose recorded' }} · {{ item.status }}</span>
+    </a>
+    } @empty {
+    <p>No appointments on this day.</p>
+    } } @else {
+    <h1>Appointment details</h1>
+    <p class="his-lede">Choose the patient, then save to open the outpatient assessment.</p>
+    <form class="clinical-page" [formGroup]="form" (ngSubmit)="save()">
+      <ion-select label="Patient" interface="popover" formControlName="mrNo">
+        @for (patient of patients(); track patient.mrNo) {
+        <ion-select-option [value]="patient.mrNo">{{ patient.mrNo }} · {{ fullName(patient) }}</ion-select-option>
+        }
+      </ion-select>
+      <div class="clinical-actions">
+        <ion-button
+          type="button"
+          [fill]="form.controls.visitKind.value === 'new' ? 'solid' : 'outline'"
+          (click)="form.controls.visitKind.setValue('new')"
+          >New</ion-button
+        >
+        <ion-button
+          type="button"
+          [fill]="form.controls.visitKind.value === 'follow-up' ? 'solid' : 'outline'"
+          (click)="form.controls.visitKind.setValue('follow-up')"
+          >Follow-up</ion-button
+        >
+      </div>
+      <div class="clinical-actions">
+        <ion-button
+          type="button"
+          [fill]="form.controls.source.value === 'walk-in' ? 'solid' : 'outline'"
+          (click)="form.controls.source.setValue('walk-in')"
+          >Walk-in</ion-button
+        >
+        <ion-button
+          type="button"
+          [fill]="form.controls.source.value === 'telephone' ? 'solid' : 'outline'"
+          (click)="form.controls.source.setValue('telephone')"
+          >Telephone</ion-button
+        >
+        <ion-button
+          type="button"
+          [fill]="form.controls.source.value === 'hotline' ? 'solid' : 'outline'"
+          (click)="form.controls.source.setValue('hotline')"
+          >Hotline</ion-button
+        >
+      </div>
+      <ion-select label="Department" interface="popover" formControlName="department">
+        @for (item of departments; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+      </ion-select>
+      <ion-input label="Doctor" formControlName="doctor" labelPlacement="stacked" fill="outline"></ion-input>
+      <ion-input label="Date" type="date" formControlName="date" labelPlacement="stacked" fill="outline"></ion-input>
+      <ion-input label="Visit purpose" formControlName="purpose" labelPlacement="stacked" fill="outline"></ion-input>
+      <ion-textarea
+        label="Complaints"
+        formControlName="complaints"
+        labelPlacement="stacked"
+        fill="outline"
+        autoGrow="true"
+      ></ion-textarea>
+      <ion-select label="Referral channel" interface="popover" formControlName="referral">
+        @for (item of channels; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+      </ion-select>
+      <ion-input label="Appointment type" formControlName="token" labelPlacement="stacked" fill="outline"></ion-input>
+      <ion-button type="submit" [disabled]="form.invalid">Save and assess</ion-button>
+    </form>
+    }
+  </div>
+</ion-content>
