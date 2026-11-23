@@ -7,17 +7,19 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
-  readonly mode = signal<ThemeMode>('system');
+  readonly mode = signal<ThemeMode>('light');
   private media: MediaQueryList | null = null;
 
   async hydrate(): Promise<void> {
     try {
       const stored = await Preferences.get({ key: STORAGE_KEYS.theme });
-      if (stored.value === 'light' || stored.value === 'dark' || stored.value === 'system') {
+      if (stored.value === 'light' || stored.value === 'dark') {
         this.mode.set(stored.value);
+      } else {
+        this.mode.set('light');
       }
     } catch {
-      this.mode.set('system');
+      this.mode.set('light');
     }
 
     this.apply();

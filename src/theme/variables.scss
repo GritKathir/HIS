@@ -1,7 +1,7 @@
 :root {
   --his-ink: #06343c;
   --his-ink-soft: #0b5562;
-  --his-paper: #f3fffb;
+  --his-paper: #f7fbff;
   --his-paper-raised: #ffffff;
   --his-celadon: #00b3a4;
   --his-celadon-deep: #00786f;
@@ -41,8 +41,8 @@
   --his-shadow-1: 0 1px 2px rgba(0, 140, 150, 0.08);
   --his-shadow-2: 0 12px 32px rgba(0, 150, 170, 0.12);
   --his-shadow-3: 0 24px 60px rgba(0, 140, 180, 0.18);
-  --his-glass: rgba(255, 255, 255, 0.42);
-  --his-glass-strong: rgba(255, 255, 255, 0.62);
+  --his-glass: rgba(255, 255, 255, 0.78);
+  --his-glass-strong: rgba(255, 255, 255, 0.92);
   --his-glass-stroke: rgba(255, 255, 255, 0.78);
   --his-glass-shine: rgba(255, 255, 255, 0.92);
   --his-glass-shadow: 0 18px 50px rgba(8, 70, 100, 0.16);
@@ -84,7 +84,7 @@
   --ion-color-danger-rgb: 240, 68, 90;
   --ion-color-danger-contrast: #ffffff;
   --ion-background-color: var(--his-paper);
-  --ion-background-color-rgb: 243, 255, 251;
+  --ion-background-color-rgb: 247, 251, 255;
   --ion-text-color: var(--his-ink);
   --ion-text-color-rgb: 6, 52, 60;
   --ion-toolbar-background: var(--his-glass);

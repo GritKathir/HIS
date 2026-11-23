@@ -21,10 +21,10 @@
 
 ion-app {
   background:
-    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.95), transparent 24%),
-    radial-gradient(circle at 82% 12%, rgba(78, 182, 255, 0.55), transparent 28%),
-    radial-gradient(circle at 70% 88%, rgba(0, 214, 196, 0.45), transparent 32%),
-    linear-gradient(165deg, #f4fffd 0%, #c9fff4 48%, #b7e6ff 100%);
+    radial-gradient(circle at 8% 0%, #ffffff, transparent 30%),
+    radial-gradient(circle at 92% 8%, rgba(191, 227, 255, 0.7), transparent 32%),
+    radial-gradient(circle at 78% 100%, rgba(214, 250, 244, 0.85), transparent 36%),
+    linear-gradient(180deg, #ffffff 0%, #f5fbff 46%, #f3fffb 100%);
 }
 
 ion-app::before,
@@ -42,14 +42,14 @@ ion-app::after {
 ion-app::before {
   top: -8vw;
   left: -6vw;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.85), rgba(122, 240, 228, 0.15) 68%, transparent 72%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(186, 230, 253, 0.2) 68%, transparent 74%);
   animation: liquid-drift 16s var(--motion-ease-standard) infinite alternate;
 }
 
 ion-app::after {
   right: -10vw;
   bottom: -12vw;
-  background: radial-gradient(circle, rgba(78, 182, 255, 0.7), rgba(0, 179, 164, 0.05) 70%, transparent 74%);
+  background: radial-gradient(circle, rgba(224, 242, 254, 0.9), rgba(167, 243, 208, 0.15) 70%, transparent 76%);
   animation: liquid-drift 22s var(--motion-ease-standard) infinite alternate-reverse;
 }
 
