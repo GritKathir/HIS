@@ -30,13 +30,18 @@ interface HospitalLoginResponse {
   is_doc_rx_req?: string;
   inpat_req?: string;
   diag_centre_name?: string;
+  diag_centre_id?: string | number;
+  diagnosis_centre_id?: string | number;
   pharmacies?: { pharmacy_name?: string }[];
+  diag_centres?: { diag_centre_id?: string | number; diag_centre_name?: string }[];
   hospitals?: {
-    hptl_clinic_id?: string;
+    hptl_clinic_id?: string | number;
     hptl_name?: string;
     pat_ident_prefix?: string;
     pharma_name?: string;
     diag_centre_name?: string;
+    diag_centre_id?: string | number;
+    diagnosis_centre_id?: string | number;
   }[];
   both_modules?: {
     module_id?: string;
@@ -73,26 +78,30 @@ export function sessionFromHospitalLogin(response: HospitalLoginResponse, userId
   const specialities = (response.specializations ?? []).map((item) => item.spl_name ?? '').filter(Boolean);
   const doctor: DoctorProfile = {
     userId: response.user_id,
-    hospitalId: hospital?.hptl_clinic_id ?? '',
+    hospitalId: textId(hospital?.hptl_clinic_id),
     hospitalName: hospital?.hptl_name ?? '',
     mrPrefix: hospital?.pat_ident_prefix || 'SSH',
     specialities,
     qualifications: response.qualifications ?? [],
     pharmacyName: response.pharmacies?.[0]?.pharmacy_name || hospital?.pharma_name || '',
-    diagnosisCentre: response.diag_centre_name || hospital?.diag_centre_name || '',
+    diagnosisCentre:
+      response.diag_centre_name || hospital?.diag_centre_name || response.diag_centres?.[0]?.diag_centre_name || '',
+    diagnosisCentreId: diagnosisCentreId(response),
     voiceEnabled: response.voice_enabled !== '0',
     canAssess: response.is_doc_assessment !== '0',
     canPrescribe: response.is_doc_rx_req !== '0',
     canAdmit: response.inpat_req !== '0',
-    modules: (response.both_modules ?? []).filter((item) => item.view === '1').map((item) => ({
-      id: item.module_id ?? '',
-      description: item.description ?? '',
-      create: item.create === '1',
-      edit: item.edit === '1',
-      view: true,
-      delete: item.delete === '1',
-      print: item.print === '1',
-    })),
+    modules: (response.both_modules ?? [])
+      .filter((item) => item.view === '1')
+      .map((item) => ({
+        id: item.module_id ?? '',
+        description: item.description ?? '',
+        create: item.create === '1',
+        edit: item.edit === '1',
+        view: true,
+        delete: item.delete === '1',
+        print: item.print === '1',
+      })),
   };
   const user: StaffUser = {
     id: response.user_id,
@@ -117,6 +126,24 @@ export function sessionFromHospitalLogin(response: HospitalLoginResponse, userId
   };
 }
 
+function diagnosisCentreId(response: HospitalLoginResponse): string {
+  const hospital = response.hospitals?.[0];
+  return (
+    textId(response.diag_centre_id) ||
+    textId(response.diagnosis_centre_id) ||
+    textId(hospital?.diag_centre_id) ||
+    textId(hospital?.diagnosis_centre_id) ||
+    textId(response.diag_centres?.[0]?.diag_centre_id)
+  );
+}
+
+function textId(value: string | number | undefined): string {
+  if (value === undefined || value === null) {
+    return '';
+  }
+  return String(value).trim();
+}
+
 function usablePhoto(path: string | undefined): string | null {
   if (!path || path.endsWith('default.jpg')) {
     return null;
@@ -129,4 +156,3 @@ function usablePhoto(path: string | undefined): string | null {
   }
   return `${new URL(environment.loginUrl).origin}${path}`;
 }
-

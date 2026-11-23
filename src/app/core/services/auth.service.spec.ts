@@ -48,29 +48,46 @@ describe('AuthService', () => {
         imei: '192.168.10.30',
       }),
     );
-    request.flush(encryptForWire(JSON.stringify({
-      flag: 'true',
-      user_id: '718',
-      first_name: 'OMANN',
-      last_name: 'QURESHI',
-      role: 'Senior doctor',
-      licence_code: 'SHC03',
-      session_time_out: '30',
-      profile_image: '/gritrest/images/doc/default.jpg',
-      qualifications: ['MD., DM (Cardiology), FACC, FESC'],
-      specializations: [{ spl_id: '3', spl_name: 'Cardiology' }],
-      voice_enabled: '1',
-      is_doc_assessment: '1',
-      is_doc_rx_req: '1',
-      inpat_req: '1',
-      diag_centre_name: 'Unify diagnosis',
-      pharmacies: [{ pharmacy_name: 'Unify pharmacy' }],
-      hospitals: [{ hptl_clinic_id: '222', hptl_name: 'Unify health hospital', pat_ident_prefix: 'SSH' }],
-      both_modules: [{ module_id: '6', description: 'Medical prescription', create: '1', edit: '1', view: '1', delete: '1', print: '1' }],
-    })));
+    request.flush(
+      encryptForWire(
+        JSON.stringify({
+          flag: 'true',
+          user_id: '718',
+          first_name: 'OMANN',
+          last_name: 'QURESHI',
+          role: 'Senior doctor',
+          licence_code: 'SHC03',
+          session_time_out: '30',
+          profile_image: '/gritrest/images/doc/default.jpg',
+          qualifications: ['MD., DM (Cardiology), FACC, FESC'],
+          specializations: [{ spl_id: '3', spl_name: 'Cardiology' }],
+          voice_enabled: '1',
+          is_doc_assessment: '1',
+          is_doc_rx_req: '1',
+          inpat_req: '1',
+          diag_centre_name: 'Unify diagnosis',
+          diag_centre_id: '27',
+          pharmacies: [{ pharmacy_name: 'Unify pharmacy' }],
+          hospitals: [{ hptl_clinic_id: '222', hptl_name: 'Unify health hospital', pat_ident_prefix: 'SSH' }],
+          both_modules: [
+            {
+              module_id: '6',
+              description: 'Medical prescription',
+              create: '1',
+              edit: '1',
+              view: '1',
+              delete: '1',
+              print: '1',
+            },
+          ],
+        }),
+      ),
+    );
 
     expect(name).toBe('OMANN QURESHI');
     expect(service.isAuthenticated()).toBe(true);
+    expect(service.session()?.doctor?.hospitalId).toBe('222');
+    expect(service.session()?.doctor?.diagnosisCentreId).toBe('27');
     expect(service.session()?.doctor?.hospitalName).toBe('Unify health hospital');
     expect(service.session()?.doctor?.mrPrefix).toBe('SSH');
     expect(service.session()?.user.phone).toBe('');
@@ -84,7 +101,9 @@ describe('AuthService', () => {
       },
     });
 
-    http.expectOne(environment.loginUrl).flush(encryptText(JSON.stringify({ flag: 'false', message: 'Invalid user.' })));
+    http
+      .expectOne(environment.loginUrl)
+      .flush(encryptText(JSON.stringify({ flag: 'false', message: 'Invalid user.' })));
 
     expect(message).toBe('Invalid user.');
     expect(service.isAuthenticated()).toBe(false);

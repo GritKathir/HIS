@@ -41,8 +41,8 @@ export class ClinicalRegistry {
     }
   }
 
-  register(patient: ClinicalPatient, prefix = 'SSH'): { mrNo: string } | { errors: string[] } {
-    const errors = registrationErrors(patient);
+  register(patient: ClinicalPatient, prefix = 'SSH', today = new Date()): { mrNo: string } | { errors: string[] } {
+    const errors = registrationErrors(patient, today);
     if (errors.length) return { errors };
     const mrNo = nextMr(this.nextNumber, prefix);
     this.nextNumber += 1;

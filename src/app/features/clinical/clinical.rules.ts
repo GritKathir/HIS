@@ -108,13 +108,13 @@ export function vitalErrors(vitals: Vitals): string[] {
   return errors;
 }
 
-export function registrationErrors(patient: ClinicalPatient): string[] {
+export function registrationErrors(patient: ClinicalPatient, today = new Date()): string[] {
   const errors: string[] = [];
   if (!patient.salutation) errors.push('Salutation is required.');
   if (!patient.firstName.trim()) errors.push('First name is required.');
   if (!patient.lastName.trim()) errors.push('Last name is required.');
   if (!patient.dob) errors.push('Date of birth is required.');
-  else if (ageFromDob(patient.dob) === null) errors.push('Date of birth cannot be in the future.');
+  else if (ageFromDob(patient.dob, today) === null) errors.push('Date of birth cannot be in the future.');
   if (patient.age < 0) errors.push('Age is required.');
   if (!patient.gender) errors.push('Gender is required.');
   if (!/^\d{10}$/.test(patient.mobile)) errors.push('Mobile number must be 10 digits.');

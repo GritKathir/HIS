@@ -6,7 +6,13 @@
 </ion-header>
 <ion-content>
   <form class="his-page clinical-page" [formGroup]="form" (ngSubmit)="save()">
-    <p class="his-lede">A doctor can create the patient here. The MR number is issued when you save.</p>
+    <p class="his-lede">A doctor can create the patient here. Lists and the address come from the hospital service.</p>
+    @if (catalog.loading()) {
+    <p class="clinical-readonly">Loading hospital lists.</p>
+    } @if (catalog.error(); as listError) {
+    <p class="clinical-errors" role="alert">{{ listError }}</p>
+    <ion-button type="button" fill="outline" (click)="catalog.load()">Try the lists again</ion-button>
+    }
     <div class="step-row" role="tablist">
       @for (name of steps; track name; let index = $index) {
       <button type="button" [class.is-selected]="step() === index" (click)="step.set(index)">
@@ -26,7 +32,8 @@
     </div>
     @if (photo()) { <img [src]="photo()" alt="" width="72" height="72" /> }
     <ion-select label="Salutation *" interface="popover" formControlName="salutation">
-      @for (item of salutations; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+      @for (item of catalog.salutations(); track item.id) {
+      <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }
     </ion-select>
     <ion-input label="First name *" formControlName="firstName" labelPlacement="stacked" fill="outline"></ion-input>
     <ion-input label="Middle name" formControlName="middleName" labelPlacement="stacked" fill="outline"></ion-input>
@@ -73,7 +80,8 @@
     } @case (2) {
     <h2>Emergency contact 1</h2>
     <ion-select label="Relation" interface="popover" formControlName="relation1">
-      @for (item of relations; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+      @for (item of catalog.relations(); track item.id) {
+      <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }
     </ion-select>
     <ion-input label="Name" formControlName="name1" labelPlacement="stacked" fill="outline"></ion-input>
     <ion-input
@@ -86,7 +94,8 @@
     ></ion-input>
     <h2>Emergency contact 2</h2>
     <ion-select label="Relation" interface="popover" formControlName="relation2">
-      @for (item of relations; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+      @for (item of catalog.relations(); track item.id) {
+      <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }
     </ion-select>
     <ion-input label="Name" formControlName="name2" labelPlacement="stacked" fill="outline"></ion-input>
     <ion-input
@@ -99,10 +108,12 @@
     ></ion-input>
     } @case (3) {
     <ion-select label="Blood group" interface="popover" formControlName="bloodGroup">
-      @for (item of bloodGroups; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+      @for (item of catalog.bloodGroups(); track item.id) {
+      <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }
     </ion-select>
     <ion-select label="Primary language" interface="popover" formControlName="language">
-      @for (item of languages; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+      @for (item of catalog.languages(); track item.id) {
+      <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }
     </ion-select>
     <app-yes-no label="Willing to donate blood" formControlName="donateBlood"></app-yes-no>
     } @case (4) {
@@ -122,18 +133,32 @@
       fill="outline"
     ></ion-input>
     <ion-input label="Location *" formControlName="location" labelPlacement="stacked" fill="outline"></ion-input>
-    <ion-select label="State" interface="popover" formControlName="state">
-      @for (item of states; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
-    </ion-select>
-    <ion-select label="District / city" interface="popover" formControlName="district">
-      @for (item of districts[form.controls.state.value] ?? []; track item) {
-      <ion-select-option [value]="item">{{ item }}</ion-select-option> }
-    </ion-select>
-    <ion-select label="Country" interface="popover" formControlName="country">
-      @for (item of countries; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
-    </ion-select>
+    <div class="clinical-actions">
+      <ion-button type="button" fill="outline" (click)="searchLocations()">Find location</ion-button>
+      <ion-button type="button" fill="outline" (click)="resolveCity()">Match pin code</ion-button>
+    </div>
+    @if (lookupMessage()) {
+    <p class="clinical-readonly">{{ lookupMessage() }}</p>
+    } @if (locationHits().length) {
+    <div class="tag-row">
+      @for (hit of locationHits(); track hit.id) {
+      <button type="button" (click)="chooseLocation(hit)">{{ hit.label }} · {{ hit.pincode }}</button>
+      }
+    </div>
+    } @if (cityHits().length) {
+    <div class="tag-row">
+      @for (city of cityHits(); track city.id) {
+      <button type="button" (click)="chooseCity(city)">{{ city.label }} · {{ city.zipcode }}</button>
+      }
+    </div>
+    }
+    <p class="clinical-readonly">
+      District {{ form.controls.district.value || '—' }} · State {{ form.controls.state.value || '—' }} · Country {{
+      form.controls.country.value || '—' }}
+    </p>
     <ion-select label="Referral channel" interface="popover" formControlName="referralChannel">
-      @for (item of channels; track item) { <ion-select-option [value]="item">{{ item }}</ion-select-option> }
+      @for (item of catalog.channels(); track item.id) {
+      <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }
     </ion-select>
     } }
 
