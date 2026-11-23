@@ -12,7 +12,7 @@ Development uses a mock hospital API, so the app runs without a backend.
 2. Enter the hospital user id and password. **Fill user id** enters `ssh.omnath`.
 3. Choose **Sign in**.
 
-Sign-in posts to `usercontroller/usrlogn` with `user_type` `userid`, `type` `doctor`, and `flag` `web`. In development that path is proxied to `http://192.168.10.7:8080`. The app keeps the doctor name, role, speciality, hospital, MR prefix, pharmacy, diagnosis centre, and the assessment, prescription, and admission permissions. It does not store the encrypted mobile number or the print styles.
+Sign-in posts to `http://192.168.10.7:8080/GritRestfulStaging/usercontroller/usrlogn` with `user_type` `userid`, `type` `doctor`, and `flag` `web`. The mock API does not handle that call. The app keeps the doctor name, role, speciality, hospital, MR prefix, pharmacy, diagnosis centre, and the assessment, prescription, and admission permissions. It does not store the encrypted mobile number or the print styles.
 
 After sign-in the doctor opens the patient list. Register patient creates a profile and issues an MR number (`SSH` plus six digits), then opens Assessment. An out-patient visit can continue to Write Rx, the prescription list, and a printable View Rx. Choosing in-patient requires a free bed and opens the in-patient record, where daily care, reports, and discharge are recorded. Discharge releases the bed.
 

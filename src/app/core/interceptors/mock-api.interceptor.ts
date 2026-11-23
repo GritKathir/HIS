@@ -2,7 +2,7 @@ import type { HttpInterceptorFn } from '@angular/common/http';
 import { HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { delay, of, throwError } from 'rxjs';
 
-import { apiBaseUrl, apiUrl } from '../constants/api.constants';
+import { apiBaseUrl, apiUrl, isApiRequest } from '../constants/api.constants';
 import { DEMO_ACCOUNT } from '../constants/demo-account';
 import type { ApiResponse } from '../models/api-response.model';
 import type { WardBoard } from '../models/patient.model';
@@ -63,7 +63,11 @@ const board: WardBoard = {
   ],
 };
 
-export const mockApiInterceptor: HttpInterceptorFn = (request) => {
+export const mockApiInterceptor: HttpInterceptorFn = (request, next) => {
+  if (!isApiRequest(request.url)) {
+    return next(request);
+  }
+
   const path = request.url.slice(apiBaseUrl().length);
   const response = mockResponse(request.method, path, request.body);
 

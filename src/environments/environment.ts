@@ -5,7 +5,7 @@ export const environment = {
   appName: 'Harvis HIS',
   appVersion: '0.1.0',
   apiUrl: 'http://localhost:8088/api',
-  loginUrl: '/GritRestfulStaging/usercontroller/usrlogn',
+  loginUrl: 'http://192.168.10.7:8080/GritRestfulStaging/usercontroller/usrlogn',
   apiTimeoutMs: 15000,
   useMockApi: true,
 } satisfies AppEnvironment;
