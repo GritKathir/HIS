@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Profile</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="his-page">
+    @if (store.loading() && !store.profile()) {
+    <p class="his-lede">Loading staff profile.</p>
+    } @else if (!store.profile() && store.error(); as message) {
+    <app-error-state title="Profile unavailable" [message]="message" (retry)="store.load(true)" />
+    } @else if (store.profile(); as profile) {
+    <div class="his-person">
+      <div class="his-avatar">
+        @if (safeImageSrc(profile.avatarUrl); as photo) {
+        <img [src]="photo" alt="" />
+        } @else { {{ profile.fullName | initials }} }
+      </div>
+      <div>
+        <h1>{{ profile.fullName }}</h1>
+        <p class="his-lede">{{ profile.role }}</p>
+      </div>
+    </div>
+
+    @if (photoError() || store.error()) {
+    <p class="his-error" role="alert">{{ photoError() || store.error() }}</p>
+    }
+
+    <ion-button type="button" fill="outline" (click)="choosePhoto()" [disabled]="store.saving()">
+      {{ store.saving() ? 'Saving photo' : 'Update photo' }}
+    </ion-button>
+
+    <ion-list inset="true">
+      <ion-item>
+        <ion-label>
+          <p>Department</p>
+          <h2>{{ profile.department }}</h2>
+        </ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-label>
+          <p>Employee ID</p>
+          <h2>{{ profile.employeeId }}</h2>
+        </ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-label>
+          <p>Email</p>
+          <h2>{{ profile.email }}</h2>
+        </ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-label>
+          <p>Phone</p>
+          <h2>{{ profile.phone }}</h2>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+
+    <ion-button type="button" color="danger" fill="clear" (click)="confirmSignOut()">Sign out</ion-button>
+    }
+  </div>
+</ion-content>

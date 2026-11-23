@@ -1,0 +1,159 @@
+/*
+ * Global Ionic styles for Harvis HIS.
+ * Component files stay small; shared layout lives here.
+ */
+
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
+
+/* Class-based dark palette so the settings screen can choose system, light, or dark. */
+@import '@ionic/angular/css/palettes/dark.class.css';
+
+ion-progress-bar.his-loading {
+  position: fixed;
+  top: var(--ion-safe-area-top, 0px);
+  z-index: 20;
+}
+
+.his-page {
+  padding: 8px 16px calc(20px + var(--ion-safe-area-bottom));
+}
+
+.his-kicker {
+  margin: 0 0 4px;
+  color: var(--ion-color-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.his-page h1,
+.his-auth h1 {
+  margin: 0 0 8px;
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+
+.his-lede {
+  margin: 0 0 16px;
+  color: var(--ion-color-medium);
+}
+
+.his-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.his-metric {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--ion-color-step-150, #d7e0de);
+  border-radius: 12px;
+  background: var(--ion-card-background, #fff);
+}
+
+.his-metric p,
+.his-metric strong {
+  display: block;
+}
+
+.his-metric p {
+  margin: 0 0 6px;
+  color: var(--ion-color-medium);
+  font-size: 0.8rem;
+}
+
+.his-metric strong {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.his-state,
+.his-offline,
+.his-note {
+  margin: 0 0 16px;
+}
+
+.his-state {
+  padding: 24px 8px;
+  text-align: center;
+}
+
+.his-state h2 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+}
+
+.his-offline {
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--ion-color-warning);
+  color: var(--ion-color-warning-contrast);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.his-auth {
+  --background: var(--ion-background-color);
+}
+
+.his-auth-panel {
+  width: min(440px, 100%);
+  margin: 0 auto;
+  padding: calc(28px + var(--ion-safe-area-top)) 20px calc(28px + var(--ion-safe-area-bottom));
+}
+
+.his-field {
+  margin-bottom: 14px;
+}
+
+.his-error {
+  margin: 0 0 12px;
+  color: var(--ion-color-danger);
+}
+
+.his-person {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.his-person h1 {
+  margin-bottom: 2px;
+}
+
+.his-avatar {
+  display: grid;
+  width: 72px;
+  height: 72px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font-weight: 700;
+}
+
+.his-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 640px) {
+  .his-metrics {
+    grid-template-columns: 1fr;
+  }
+}

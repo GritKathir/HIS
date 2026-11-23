@@ -1,0 +1,7 @@
+<ion-app>
+  @if (loading.active()) {
+    <ion-progress-bar class="his-loading" type="indeterminate" aria-label="Loading"></ion-progress-bar>
+  }
+  <app-offline-banner />
+  <ion-router-outlet></ion-router-outlet>
+</ion-app>

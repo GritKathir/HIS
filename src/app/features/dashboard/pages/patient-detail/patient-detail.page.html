@@ -1,0 +1,24 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="boardHref" text="Board"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Patient</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="his-page">
+    @if (view(); as view) { @if (view.error) {
+    <app-error-state title="Record unavailable" [message]="view.error" (retry)="retry()" />
+    } @else if (view.patient; as patient) {
+    <p class="his-kicker">{{ patient.mrn }}</p>
+    <h1>{{ patient.name }}</h1>
+    <p class="his-lede">{{ patient.ward }} · Bed {{ patient.bed }}</p>
+    <p>{{ patient.note }}</p>
+    } @else {
+    <ion-skeleton-text animated style="height: 28px; width: 55%"></ion-skeleton-text>
+    <ion-skeleton-text animated style="height: 18px; width: 80%"></ion-skeleton-text>
+    } }
+  </div>
+</ion-content>

@@ -1,0 +1,7 @@
+{
+  "name": "harvis-his",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

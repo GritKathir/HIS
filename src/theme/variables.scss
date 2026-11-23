@@ -1,0 +1,41 @@
+:root {
+  --ion-font-family: 'Segoe UI', 'Helvetica Neue', Roboto, sans-serif;
+  --ion-color-primary: #0e6b66;
+  --ion-color-primary-rgb: 14, 107, 102;
+  --ion-color-primary-contrast: #f3fffd;
+  --ion-color-primary-contrast-rgb: 243, 255, 253;
+  --ion-color-primary-shade: #0c5e5a;
+  --ion-color-primary-tint: #267a75;
+  --ion-color-secondary: #3d4f5f;
+  --ion-color-secondary-rgb: 61, 79, 95;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #364653;
+  --ion-color-secondary-tint: #50616f;
+  --ion-background-color: #f3f6f5;
+  --ion-background-color-rgb: 243, 246, 245;
+  --ion-text-color: #172126;
+  --ion-text-color-rgb: 23, 33, 38;
+  --ion-toolbar-background: #f7faf9;
+  --ion-item-background: #ffffff;
+  --ion-card-background: #ffffff;
+}
+
+:root.ion-palette-dark,
+.ion-palette-dark.ios,
+.ion-palette-dark.md {
+  --ion-color-primary: #3dbeb6;
+  --ion-color-primary-rgb: 61, 190, 182;
+  --ion-color-primary-contrast: #06211f;
+  --ion-color-primary-contrast-rgb: 6, 33, 31;
+  --ion-color-primary-shade: #36a7a0;
+  --ion-color-primary-tint: #50c5bd;
+  --ion-background-color: #101716;
+  --ion-background-color-rgb: 16, 23, 22;
+  --ion-text-color: #e7f1ef;
+  --ion-text-color-rgb: 231, 241, 239;
+  --ion-toolbar-background: #17211f;
+  --ion-item-background: #1b2624;
+  --ion-card-background: #1b2624;
+  --ion-tab-bar-background: #17211f;
+}
