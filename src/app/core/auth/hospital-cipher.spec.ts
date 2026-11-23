@@ -8,11 +8,12 @@ describe('hospital cipher', () => {
     expect(decryptText(cipher)).toBe(payload);
   });
 
-  it('reads the quoted ciphertext used on the wire', () => {
+  it('reads the raw ciphertext used on the wire', () => {
     const payload = JSON.stringify({ flag: 'true', user_id: '718' });
     const wire = encryptForWire(payload);
-    expect(wire.startsWith('"')).toBe(true);
+    expect(wire.startsWith('"')).toBe(false);
     expect(decryptWire(wire)).toBe(payload);
+    expect(decryptWire(JSON.stringify(wire))).toBe(payload);
   });
 
   it('returns an empty string when the ciphertext is blank', () => {

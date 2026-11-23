@@ -7,7 +7,7 @@ describe('mockApiInterceptor', () => {
   it('sends the hospital login to the live service', async () => {
     const request = new HttpRequest(
       'POST',
-      'http://192.168.10.7:8080/GritRestfulStaging/usercontroller/usrlogn',
+      'http://192.168.10.7:8080/GritRestfulStaging/usercontroller/provlogn',
       'cipher-text',
     );
     let forwarded = false;

@@ -34,6 +34,7 @@ describe('AuthService', () => {
 
     const request = http.expectOne(environment.loginUrl);
     expect(request.request.headers.get('Content-Type')).toContain('text/plain');
+    expect(String(request.request.body).startsWith('"')).toBe(false);
     expect(JSON.parse(decryptWire(String(request.request.body)))).toEqual(
       expect.objectContaining({
         email: false,

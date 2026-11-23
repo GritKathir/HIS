@@ -8,9 +8,9 @@ export function encryptText(text: string): string {
   return CryptoJS.AES.encrypt(text, key, { iv }).toString();
 }
 
-/** Quoted ciphertext, the text/plain body Postman sends to usrlogn. */
+/** Raw Base64 ciphertext. provlogn expects this as the text/plain body, without extra quotes. */
 export function encryptForWire(text: string): string {
-  return JSON.stringify(encryptText(text));
+  return encryptText(text);
 }
 
 /** Accepts a quoted ciphertext, a raw ciphertext, or plaintext JSON. */

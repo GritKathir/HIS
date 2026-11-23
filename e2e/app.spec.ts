@@ -35,7 +35,7 @@ const loginResponse = {
 };
 
 test('a doctor signs in through the hospital user service', async ({ page }) => {
-  await page.route('**/usercontroller/usrlogn', async (route) => {
+  await page.route('**/usercontroller/provlogn', async (route) => {
     const body = JSON.parse(decryptWire(route.request().postData() ?? '')) as {
       email: boolean;
       user: string;
