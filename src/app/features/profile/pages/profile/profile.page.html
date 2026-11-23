@@ -34,8 +34,8 @@
     <ion-list inset="true">
       <ion-item>
         <ion-label>
-          <p>Department</p>
-          <h2>{{ profile.department }}</h2>
+          <p>Speciality</p>
+          <h2>{{ profile.department || 'Not assigned' }}</h2>
         </ion-label>
       </ion-item>
       <ion-item>
@@ -46,16 +46,34 @@
       </ion-item>
       <ion-item>
         <ion-label>
-          <p>Email</p>
+          <p>User ID</p>
           <h2>{{ profile.email }}</h2>
         </ion-label>
       </ion-item>
+      @if (profile.hospitalName) {
+      <ion-item>
+        <ion-label>
+          <p>Hospital</p>
+          <h2>{{ profile.hospitalName }}</h2>
+        </ion-label>
+      </ion-item>
+      }
+      @if (profile.qualifications?.length) {
+      <ion-item>
+        <ion-label>
+          <p>Qualifications</p>
+          <h2>{{ profile.qualifications?.join(', ') }}</h2>
+        </ion-label>
+      </ion-item>
+      }
+      @if (profile.phone) {
       <ion-item>
         <ion-label>
           <p>Phone</p>
           <h2>{{ profile.phone }}</h2>
         </ion-label>
       </ion-item>
+      }
     </ion-list>
 
     <ion-button appPress type="button" color="danger" fill="clear" (click)="confirmSignOut()">Sign out</ion-button>

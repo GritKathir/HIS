@@ -19,14 +19,13 @@
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
           <div class="his-field" data-stagger>
             <ion-input
-              label="Work email"
+              label="User ID"
               labelPlacement="stacked"
               fill="outline"
-              type="email"
-              inputmode="email"
+              type="text"
               autocomplete="username"
-              formControlName="email"
-              [errorText]="emailError()"
+              formControlName="user"
+              [errorText]="userError()"
             ></ion-input>
           </div>
 
@@ -63,8 +62,8 @@
               {{ submitting() ? 'Signing in' : 'Sign in' }}
             </ion-button>
             @if (showDemo) {
-            <ion-button appPress type="button" fill="clear" (click)="fillDemo()">Fill demonstration account</ion-button>
-            <ion-note>{{ demoEmail }} is accepted only while the mock API is on.</ion-note>
+            <ion-button appPress type="button" fill="clear" (click)="fillDemo()">Fill user id</ion-button>
+            <ion-note>Signs in as {{ demoUser }} against the hospital user service.</ion-note>
             }
           </div>
         </form>

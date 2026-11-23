@@ -17,6 +17,13 @@ export class ProfileStore {
   readonly error = signal<string | null>(null);
 
   load(force = false): void {
+    const signedIn = this.auth.session()?.user;
+    if (signedIn) {
+      this.profile.set(signedIn);
+      this.loading.set(false);
+      this.error.set(null);
+      return;
+    }
     if (this.loading() || (this.profile() && !force)) {
       return;
     }
@@ -37,6 +44,13 @@ export class ProfileStore {
   }
 
   updateAvatar(avatarUrl: string): void {
+    const current = this.profile();
+    if (current && this.auth.session()?.doctor) {
+      const next = { ...current, avatarUrl };
+      this.profile.set(next);
+      this.auth.patchUser(next);
+      return;
+    }
     this.saving.set(true);
     this.error.set(null);
     this.api.updateAvatar(avatarUrl).subscribe({

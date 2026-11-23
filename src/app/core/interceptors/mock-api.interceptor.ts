@@ -81,8 +81,8 @@ function mockResponse(
 ): HttpResponse<ApiResponse<unknown>> | HttpErrorResponse {
   if (method === 'POST' && path === '/auth/login') {
     const login = body as LoginRequest;
-    const email = login.email?.trim().toLowerCase();
-    if (email !== DEMO_ACCOUNT.email || login.password !== DEMO_ACCOUNT.password) {
+    const user = login.user?.trim().toLowerCase();
+    if (user !== DEMO_ACCOUNT.email || login.password !== DEMO_ACCOUNT.password) {
       return new HttpErrorResponse({
         status: 401,
         statusText: 'Unauthorized',

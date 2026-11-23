@@ -7,4 +7,6 @@ export interface StaffUser {
   employeeId: string;
   phone: string;
   avatarUrl: string | null;
+  hospitalName?: string;
+  qualifications?: string[];
 }

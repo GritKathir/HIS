@@ -14,6 +14,7 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 
+import { AuthService } from '../../../../core/services/auth.service';
 import type { MedicineRow, PrescriptionRecord } from '../../clinical.model';
 import { plainText } from '../../clinical.rules';
 import { ClinicalStore } from '../../clinical.store';
@@ -59,6 +60,7 @@ export class WriteRxPage {
   readonly mrNo = input.required<string>();
   private readonly formBuilder = inject(FormBuilder);
   private readonly store = inject(ClinicalStore);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly speech = inject(SpeechService);
   readonly errors = signal<string[]>([]);
@@ -123,6 +125,7 @@ export class WriteRxPage {
           diagnosis: assessment.provisionalDiagnosis,
           investigations: assessment.investigations,
           medicalPrescription: assessment.medicalPrescription,
+          pharmacy: this.auth.session()?.doctor?.pharmacyName ?? '',
         });
       }
     });

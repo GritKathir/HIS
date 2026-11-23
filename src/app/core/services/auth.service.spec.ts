@@ -2,8 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { apiUrl } from '../constants/api.constants';
-import type { AuthSession } from '../models/session.model';
+import { environment } from '../../../environments/environment';
 
 import { AuthService } from './auth.service';
 
@@ -11,23 +10,9 @@ describe('AuthService', () => {
   let service: AuthService;
   let http: HttpTestingController;
 
-  const session: AuthSession = {
-    accessToken: 'token-1',
-    expiresAt: new Date(Date.now() + 60_000).toISOString(),
-    user: {
-      id: 'staff-1',
-      fullName: 'Ananya Rao',
-      email: 'ananya.rao@harvis.health',
-      role: 'Consultant physician',
-      department: 'General medicine',
-      employeeId: 'H-10482',
-      phone: '+91 98450 22110',
-      avatarUrl: null,
-    },
-  };
-
   beforeEach(() => {
     sessionStorage.clear();
+    localStorage.clear();
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
@@ -40,34 +25,63 @@ describe('AuthService', () => {
     sessionStorage.clear();
   });
 
-  it('keeps the session after a successful sign-in', () => {
-    let signedIn = false;
-    service.login({ email: session.user.email, password: 'WardRound1842' }).subscribe(() => {
-      signedIn = true;
+  it('keeps the doctor session from the hospital login', () => {
+    let name = '';
+    service.login({ user: 'ssh.omnath', password: 'secret' }).subscribe((session) => {
+      name = session.user.fullName;
     });
 
-    const request = http.expectOne(apiUrl('/auth/login'));
-    expect(request.request.headers.has('Authorization')).toBe(false);
-    request.flush({ data: session });
+    const request = http.expectOne(environment.loginUrl);
+    expect(request.request.body).toEqual(
+      expect.objectContaining({
+        email: false,
+        user: 'ssh.omnath',
+        password: 'secret',
+        country: 'IN',
+        type: 'doctor',
+        flag: 'web',
+        user_type: 'userid',
+      }),
+    );
+    request.flush({
+      flag: 'true',
+      user_id: '718',
+      first_name: 'OMANN',
+      last_name: 'QURESHI',
+      role: 'Senior doctor',
+      licence_code: 'SHC03',
+      session_time_out: '30',
+      profile_image: '/gritrest/images/doc/default.jpg',
+      qualifications: ['MD., DM (Cardiology), FACC, FESC'],
+      specializations: [{ spl_id: '3', spl_name: 'Cardiology' }],
+      voice_enabled: '1',
+      is_doc_assessment: '1',
+      is_doc_rx_req: '1',
+      inpat_req: '1',
+      diag_centre_name: 'Unify diagnosis',
+      pharmacies: [{ pharmacy_name: 'Unify pharmacy' }],
+      hospitals: [{ hptl_clinic_id: '222', hptl_name: 'Unify health hospital', pat_ident_prefix: 'SSH' }],
+      both_modules: [{ module_id: '6', description: 'Medical prescription', create: '1', edit: '1', view: '1', delete: '1', print: '1' }],
+    });
 
-    expect(signedIn).toBe(true);
-    expect(service.accessToken()).toBe('token-1');
+    expect(name).toBe('OMANN QURESHI');
     expect(service.isAuthenticated()).toBe(true);
+    expect(service.session()?.doctor?.hospitalName).toBe('Unify health hospital');
+    expect(service.session()?.doctor?.mrPrefix).toBe('SSH');
+    expect(service.session()?.user.phone).toBe('');
   });
 
-  it('does not authenticate when the API rejects the password', () => {
-    let failed = false;
-    service.login({ email: session.user.email, password: 'wrong-password' }).subscribe({
-      error: () => {
-        failed = true;
+  it('does not authenticate when the hospital rejects the password', () => {
+    let message = '';
+    service.login({ user: 'ssh.omnath', password: 'wrong' }).subscribe({
+      error: (error: Error) => {
+        message = error.message;
       },
     });
 
-    http
-      .expectOne(apiUrl('/auth/login'))
-      .flush({ message: 'The email or password is not recognized.' }, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne(environment.loginUrl).flush({ flag: 'false', message: 'Invalid user.' });
 
-    expect(failed).toBe(true);
+    expect(message).toBe('Invalid user.');
     expect(service.isAuthenticated()).toBe(false);
   });
 });

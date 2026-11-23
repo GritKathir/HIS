@@ -9,10 +9,10 @@ Intended project folder on the development machine: `/Users/michaels/Documents/H
 Development uses a mock hospital API, so the app runs without a backend.
 
 1. Start the app with `npm start`.
-2. Choose **Fill demonstration account**.
+2. Enter the hospital user id and password. **Fill user id** enters `ssh.omnath`.
 3. Choose **Sign in**.
 
-The demonstration staff member is Dr. Ananya Rao (`ananya.rao@harvis.health`). The password is filled by that button and is accepted only while `useMockApi` is true. Production builds turn the mock API off.
+Sign-in posts to `usercontroller/usrlogn` with `user_type` `userid`, `type` `doctor`, and `flag` `web`. In development that path is proxied to `http://192.168.10.7:8080`. The app keeps the doctor name, role, speciality, hospital, MR prefix, pharmacy, diagnosis centre, and the assessment, prescription, and admission permissions. It does not store the encrypted mobile number or the print styles.
 
 After sign-in the doctor opens the patient list. Register patient creates a profile and issues an MR number (`SSH` plus six digits), then opens Assessment. An out-patient visit can continue to Write Rx, the prescription list, and a printable View Rx. Choosing in-patient requires a free bed and opens the in-patient record, where daily care, reports, and discharge are recorded. Discharge releases the bed.
 

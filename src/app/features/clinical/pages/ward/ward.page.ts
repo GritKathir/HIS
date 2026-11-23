@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonHeader, IonSearchbar, IonSelect, IonSelectOption, IonTitle, IonToolbar } from '@ionic/angular';
 
+import { AuthService } from '../../../../core/services/auth.service';
 import { fullName } from '../../clinical.model';
 import { formatDisplayDate } from '../../clinical.rules';
 import { ClinicalStore } from '../../clinical.store';
@@ -92,6 +93,7 @@ import { FLOORS } from '../../masters';
 })
 export class WardPage {
   private readonly store = inject(ClinicalStore);
+  private readonly auth = inject(AuthService);
   readonly floors = FLOORS;
   readonly scope = signal('self');
   readonly view = signal('graphical');
@@ -100,7 +102,7 @@ export class WardPage {
   readonly format = formatDisplayDate;
   readonly filtered = computed(() =>
     this.store.inpatients().filter((item) => {
-      const self = item.doctor === 'Ananya Rao';
+      const self = item.doctor === (this.auth.session()?.user.fullName ?? '');
       if (this.scope() === 'self' && !self) return false;
       if (this.scope() === 'others' && self) return false;
       if (this.floor() && item.floor !== this.floor()) return false;

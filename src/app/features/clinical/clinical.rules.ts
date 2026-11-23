@@ -58,8 +58,8 @@ export function plainText(html: string): string {
     .trim();
 }
 
-export function nextMr(current: number): string {
-  return `SSH${String(current).padStart(6, '0')}`;
+export function nextMr(current: number, prefix = 'SSH'): string {
+  return `${prefix}${String(current).padStart(6, '0')}`;
 }
 
 export function nextIp(current: number): string {

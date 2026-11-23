@@ -12,7 +12,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { IonButton, IonContent, IonInput, IonNote } from '@ionic/angular';
 
 import { environment } from '../../../../../environments/environment';
-import { DEMO_ACCOUNT } from '../../../../core/constants/demo-account';
 import { messageOf } from '../../../../core/models/api-error.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { safeReturnUrl } from '../../../../core/utils/return-url';
@@ -49,30 +48,24 @@ export class LoginPage {
   private readonly motion = inject(MotionEngine);
 
   readonly storySteps = ['Morning round', 'Clinical record', 'Quiet handover'];
-  readonly showDemo = environment.useMockApi;
-  readonly demoEmail = DEMO_ACCOUNT.email;
+  readonly showDemo = !environment.production;
+  readonly demoUser = 'ssh.omnath';
   readonly submitting = signal(false);
   readonly submitted = signal(false);
   readonly formError = signal<string | null>(null);
   readonly passwordVisible = signal(false);
 
   readonly form = this.formBuilder.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    user: ['', Validators.required],
+    password: ['', Validators.required],
   });
 
-  emailError(): string {
-    return this.fieldError('email', {
-      required: 'Enter the work email.',
-      email: 'Enter a valid email address.',
-    });
+  userError(): string {
+    return this.fieldError('user', { required: 'Enter the user id.' });
   }
 
   passwordError(): string {
-    return this.fieldError('password', {
-      required: 'Enter the password.',
-      minlength: 'Use at least 8 characters.',
-    });
+    return this.fieldError('password', { required: 'Enter the password.' });
   }
 
   readonly enterPanel = (event: AnimationCallbackEvent): void => {
@@ -104,10 +97,7 @@ export class LoginPage {
   }
 
   fillDemo(): void {
-    this.form.setValue({
-      email: DEMO_ACCOUNT.email,
-      password: DEMO_ACCOUNT.password,
-    });
+    this.form.patchValue({ user: this.demoUser });
     this.formError.set(null);
   }
 
@@ -138,7 +128,7 @@ export class LoginPage {
       });
   }
 
-  private fieldError(name: 'email' | 'password', messages: Record<string, string>): string {
+  private fieldError(name: 'user' | 'password', messages: Record<string, string>): string {
     const control = this.form.controls[name];
     if (!this.submitted()) {
       return '';

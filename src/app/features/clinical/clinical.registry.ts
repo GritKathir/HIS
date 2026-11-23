@@ -41,10 +41,10 @@ export class ClinicalRegistry {
     }
   }
 
-  register(patient: ClinicalPatient): { mrNo: string } | { errors: string[] } {
+  register(patient: ClinicalPatient, prefix = 'SSH'): { mrNo: string } | { errors: string[] } {
     const errors = registrationErrors(patient);
     if (errors.length) return { errors };
-    const mrNo = nextMr(this.nextNumber);
+    const mrNo = nextMr(this.nextNumber, prefix);
     this.nextNumber += 1;
     this.patients.unshift({ ...patient, mrNo, age: patient.age });
     this.persist();

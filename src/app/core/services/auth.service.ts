@@ -1,7 +1,11 @@
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import type { Observable } from 'rxjs';
-import { tap } from 'rxjs';
+import { catchError, map, tap, throwError, timeout } from 'rxjs';
 
+import { environment } from '../../../environments/environment';
+import { hospitalLoginBody, sessionFromHospitalLogin } from '../auth/hospital-login';
+import { ApiException, toApiException } from '../models/api-error.model';
 import type { LoginRequest, AuthSession } from '../models/session.model';
 import type { StaffUser } from '../models/user.model';
 
@@ -10,6 +14,7 @@ import { TokenStorageService } from './token-storage.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private readonly http = inject(HttpClient);
   private readonly api = inject(ApiClient);
   private readonly storage = inject(TokenStorageService);
   private ready: Promise<void> | null = null;
@@ -52,10 +57,28 @@ export class AuthService {
   }
 
   login(credentials: LoginRequest): Observable<AuthSession> {
-    return this.api.post<AuthSession>('/auth/login', credentials, { skipAuth: true }).pipe(
+    return this.http.post<unknown>(environment.loginUrl, hospitalLoginBody(credentials.user, credentials.password)).pipe(
+      timeout(environment.apiTimeoutMs),
+      map((response) => {
+        try {
+          return sessionFromHospitalLogin(response as Parameters<typeof sessionFromHospitalLogin>[0], credentials.user);
+        } catch (error) {
+          throw new ApiException('unauthorized', error instanceof Error ? error.message : 'Sign-in was not accepted.', 401);
+        }
+      }),
       tap((session) => {
         this.session.set(session);
         void this.storage.saveSession(session);
+      }),
+      catchError((error: unknown) => {
+        if (error instanceof ApiException) {
+          return throwError(() => error);
+        }
+        const apiError = toApiException(error);
+        if (apiError.status === 0) {
+          return throwError(() => new ApiException('offline', 'The hospital sign-in service could not be reached.'));
+        }
+        return throwError(() => apiError);
       }),
     );
   }

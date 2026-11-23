@@ -12,6 +12,7 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 
+import { AuthService } from '../../../../core/services/auth.service';
 import { CameraService } from '../../../../core/services/native/camera.service';
 import type { ClinicalPatient } from '../../clinical.model';
 import { ageFromDob } from '../../clinical.rules';
@@ -50,6 +51,7 @@ import {
 export class RegisterPage {
   private readonly formBuilder = inject(FormBuilder);
   private readonly store = inject(ClinicalStore);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly camera = inject(CameraService);
   readonly step = signal(0);
@@ -168,14 +170,14 @@ export class RegisterPage {
       state: value.state,
       country: value.country,
       referralChannel: value.referralChannel,
-      doctor: 'Ananya Rao',
-      speciality: 'General medicine',
+      doctor: this.auth.session()?.user.fullName || 'Ananya Rao',
+      speciality: this.auth.session()?.doctor?.specialities[0] || 'General medicine',
       occupation: '',
       caretaker: value.name1,
       mlc: false,
       modeOfPayment: 'Cash',
     };
-    const result = this.store.register(patient);
+    const result = this.store.register(patient, this.auth.session()?.doctor?.mrPrefix || 'SSH');
     if ('errors' in result) {
       this.errors.set(result.errors);
       return;

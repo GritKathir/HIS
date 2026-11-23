@@ -53,8 +53,8 @@ export class ClinicalStore {
     return this.registry.freeBeds(ward, exceptMr);
   }
 
-  register(patient: ClinicalPatient): { mrNo: string } | { errors: string[] } {
-    const result = this.registry.register(patient);
+  register(patient: ClinicalPatient, prefix = 'SSH'): { mrNo: string } | { errors: string[] } {
+    const result = this.registry.register(patient, prefix);
     this.touch();
     return result;
   }
