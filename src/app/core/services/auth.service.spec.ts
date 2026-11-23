@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { environment } from '../../../environments/environment';
+import { decryptText, encryptText } from '../auth/hospital-cipher';
 
 import { AuthService } from './auth.service';
 
@@ -32,7 +33,8 @@ describe('AuthService', () => {
     });
 
     const request = http.expectOne(environment.loginUrl);
-    expect(request.request.body).toEqual(
+    expect(request.request.headers.get('Content-Type')).toContain('text/plain');
+    expect(JSON.parse(decryptText(String(request.request.body)))).toEqual(
       expect.objectContaining({
         email: false,
         user: 'ssh.omnath',
@@ -43,7 +45,7 @@ describe('AuthService', () => {
         user_type: 'userid',
       }),
     );
-    request.flush({
+    request.flush(encryptText(JSON.stringify({
       flag: 'true',
       user_id: '718',
       first_name: 'OMANN',
@@ -62,7 +64,7 @@ describe('AuthService', () => {
       pharmacies: [{ pharmacy_name: 'Unify pharmacy' }],
       hospitals: [{ hptl_clinic_id: '222', hptl_name: 'Unify health hospital', pat_ident_prefix: 'SSH' }],
       both_modules: [{ module_id: '6', description: 'Medical prescription', create: '1', edit: '1', view: '1', delete: '1', print: '1' }],
-    });
+    })));
 
     expect(name).toBe('OMANN QURESHI');
     expect(service.isAuthenticated()).toBe(true);
@@ -79,7 +81,7 @@ describe('AuthService', () => {
       },
     });
 
-    http.expectOne(environment.loginUrl).flush({ flag: 'false', message: 'Invalid user.' });
+    http.expectOne(environment.loginUrl).flush(encryptText(JSON.stringify({ flag: 'false', message: 'Invalid user.' })));
 
     expect(message).toBe('Invalid user.');
     expect(service.isAuthenticated()).toBe(false);

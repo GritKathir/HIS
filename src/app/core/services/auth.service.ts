@@ -4,6 +4,7 @@ import type { Observable } from 'rxjs';
 import { catchError, map, tap, throwError, timeout } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
+import { decryptText, encryptText } from '../auth/hospital-cipher';
 import { hospitalLoginBody, sessionFromHospitalLogin } from '../auth/hospital-login';
 import { ApiException, toApiException } from '../models/api-error.model';
 import type { LoginRequest, AuthSession } from '../models/session.model';
@@ -57,11 +58,21 @@ export class AuthService {
   }
 
   login(credentials: LoginRequest): Observable<AuthSession> {
-    return this.http.post<unknown>(environment.loginUrl, hospitalLoginBody(credentials.user, credentials.password)).pipe(
+    const payload = encryptText(JSON.stringify(hospitalLoginBody(credentials.user, credentials.password)));
+    return this.http
+      .post(environment.loginUrl, payload, {
+        responseType: 'text',
+        headers: { 'Content-Type': 'text/plain' },
+      })
+      .pipe(
       timeout(environment.apiTimeoutMs),
       map((response) => {
+        const plain = decryptText(response.trim().replace(/^"|"$/g, ''));
+        if (!plain) {
+          throw new ApiException('unauthorized', 'The hospital sign-in response could not be read.', 401);
+        }
         try {
-          return sessionFromHospitalLogin(response as Parameters<typeof sessionFromHospitalLogin>[0], credentials.user);
+          return sessionFromHospitalLogin(JSON.parse(plain) as Parameters<typeof sessionFromHospitalLogin>[0], credentials.user);
         } catch (error) {
           throw new ApiException('unauthorized', error instanceof Error ? error.message : 'Sign-in was not accepted.', 401);
         }

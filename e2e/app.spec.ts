@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { decryptText, encryptText } from '../src/app/core/auth/hospital-cipher';
+
 const loginResponse = {
   flag: 'true',
   user_id: '718',
@@ -34,7 +36,7 @@ const loginResponse = {
 
 test('a doctor signs in through the hospital user service', async ({ page }) => {
   await page.route('**/usercontroller/usrlogn', async (route) => {
-    const body = route.request().postDataJSON() as {
+    const body = JSON.parse(decryptText(route.request().postData() ?? '')) as {
       email: boolean;
       user: string;
       type: string;
@@ -46,7 +48,10 @@ test('a doctor signs in through the hospital user service', async ({ page }) => 
     expect(body.type).toBe('doctor');
     expect(body.flag).toBe('web');
     expect(body.user_type).toBe('userid');
-    await route.fulfill({ json: loginResponse });
+    await route.fulfill({
+      contentType: 'text/plain',
+      body: encryptText(JSON.stringify(loginResponse)),
+    });
   });
 
   await page.goto('/');
