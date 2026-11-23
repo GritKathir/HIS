@@ -19,6 +19,102 @@
 @import '@fontsource-variable/fraunces/wght.css';
 @import '@fontsource-variable/source-sans-3/wght.css';
 
+ion-app {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.95), transparent 24%),
+    radial-gradient(circle at 82% 12%, rgba(78, 182, 255, 0.55), transparent 28%),
+    radial-gradient(circle at 70% 88%, rgba(0, 214, 196, 0.45), transparent 32%),
+    linear-gradient(165deg, #f4fffd 0%, #c9fff4 48%, #b7e6ff 100%);
+}
+
+ion-app::before,
+ion-app::after {
+  content: '';
+  position: fixed;
+  width: 46vw;
+  height: 46vw;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(8px);
+}
+
+ion-app::before {
+  top: -8vw;
+  left: -6vw;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.85), rgba(122, 240, 228, 0.15) 68%, transparent 72%);
+  animation: liquid-drift 16s var(--motion-ease-standard) infinite alternate;
+}
+
+ion-app::after {
+  right: -10vw;
+  bottom: -12vw;
+  background: radial-gradient(circle, rgba(78, 182, 255, 0.7), rgba(0, 179, 164, 0.05) 70%, transparent 74%);
+  animation: liquid-drift 22s var(--motion-ease-standard) infinite alternate-reverse;
+}
+
+ion-content {
+  --background: transparent;
+}
+
+ion-header,
+ion-list {
+  background: transparent;
+}
+
+ion-list[inset] {
+  overflow: hidden;
+  border: 1px solid var(--his-glass-stroke);
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--his-glass-strong), var(--his-glass));
+  box-shadow: inset 0 1px 0 var(--his-glass-shine), var(--his-glass-shadow);
+  backdrop-filter: blur(22px) saturate(1.7);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+}
+
+ion-toolbar,
+ion-tab-bar {
+  --background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px) saturate(1.7);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  box-shadow: inset 0 1px 0 var(--his-glass-shine);
+}
+
+.ion-palette-dark ion-toolbar,
+.ion-palette-dark ion-tab-bar {
+  --background: rgba(8, 40, 48, 0.78);
+}
+
+ion-badge[color='danger'] {
+  --background: #f0445a;
+  --color: #ffffff;
+}
+
+ion-badge[color='warning'] {
+  --background: #ffb020;
+  --color: #3a2500;
+}
+
+ion-badge[color='success'] {
+  --background: #12b76a;
+  --color: #042815;
+}
+
+@keyframes liquid-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(8vw, 6vh, 0) scale(1.12); }
+}
+
+.his-glass {
+  background:
+    linear-gradient(180deg, var(--his-glass-strong), var(--his-glass));
+  border: 1px solid var(--his-glass-stroke);
+  box-shadow:
+    inset 0 1px 0 var(--his-glass-shine),
+    var(--his-glass-shadow);
+  backdrop-filter: blur(28px) saturate(1.8);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+}
+
 ion-progress-bar.his-loading {
   position: fixed;
   top: var(--ion-safe-area-top, 0px);
@@ -47,9 +143,10 @@ ion-progress-bar.his-loading {
   line-height: 1.15;
 }
 
-.his-lede {
+.his-lede,
+.login-card ion-note {
   margin: 0 0 16px;
-  color: var(--ion-color-medium);
+  color: var(--his-ink-soft);
 }
 
 .his-metrics {
@@ -68,11 +165,12 @@ ion-progress-bar.his-loading {
 .his-metric {
   margin: 0;
   padding: var(--his-space-4);
-  border: 1px solid var(--his-line);
-  border-top: 3px solid var(--his-celadon);
+  border: 1px solid var(--his-glass-stroke);
   border-radius: var(--his-radius-md);
-  background: var(--his-paper-raised);
-  box-shadow: var(--his-shadow-1);
+  background: linear-gradient(180deg, var(--his-glass-strong), var(--his-glass));
+  box-shadow: inset 0 1px 0 var(--his-glass-shine), var(--his-glass-shadow);
+  backdrop-filter: blur(22px) saturate(1.7);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
 }
 
 .his-metric p,

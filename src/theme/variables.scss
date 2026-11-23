@@ -41,6 +41,11 @@
   --his-shadow-1: 0 1px 2px rgba(0, 140, 150, 0.08);
   --his-shadow-2: 0 12px 32px rgba(0, 150, 170, 0.12);
   --his-shadow-3: 0 24px 60px rgba(0, 140, 180, 0.18);
+  --his-glass: rgba(255, 255, 255, 0.42);
+  --his-glass-strong: rgba(255, 255, 255, 0.62);
+  --his-glass-stroke: rgba(255, 255, 255, 0.78);
+  --his-glass-shine: rgba(255, 255, 255, 0.92);
+  --his-glass-shadow: 0 18px 50px rgba(8, 70, 100, 0.16);
 
   --his-bp-mobile: 600px;
   --his-bp-tablet: 768px;
@@ -82,10 +87,10 @@
   --ion-background-color-rgb: 243, 255, 251;
   --ion-text-color: var(--his-ink);
   --ion-text-color-rgb: 6, 52, 60;
-  --ion-toolbar-background: var(--his-paper-raised);
-  --ion-item-background: var(--his-paper-raised);
-  --ion-card-background: var(--his-paper-raised);
-  --ion-tab-bar-background: var(--his-paper-raised);
+  --ion-toolbar-background: var(--his-glass);
+  --ion-item-background: transparent;
+  --ion-card-background: var(--his-glass);
+  --ion-tab-bar-background: var(--his-glass);
 }
 
 :root.ion-palette-dark,
@@ -103,6 +108,11 @@
   --his-success: #5ee6a0;
   --his-warning: #ffc85a;
   --his-danger: #ff8b9a;
+  --his-glass: rgba(7, 36, 44, 0.46);
+  --his-glass-strong: rgba(8, 44, 54, 0.62);
+  --his-glass-stroke: rgba(198, 255, 248, 0.36);
+  --his-glass-shine: rgba(255, 255, 255, 0.32);
+  --his-glass-shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
 
   --ion-color-primary: #3ef0de;
   --ion-color-primary-rgb: 62, 240, 222;
@@ -117,8 +127,8 @@
   --ion-background-color-rgb: 6, 40, 46;
   --ion-text-color: #e8fffb;
   --ion-text-color-rgb: 232, 255, 251;
-  --ion-toolbar-background: #0c3a42;
-  --ion-item-background: #0c3a42;
-  --ion-card-background: #0c3a42;
-  --ion-tab-bar-background: #0c3a42;
+  --ion-toolbar-background: var(--his-glass);
+  --ion-item-background: transparent;
+  --ion-card-background: var(--his-glass);
+  --ion-tab-bar-background: var(--his-glass);
 }

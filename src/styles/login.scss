@@ -1,22 +1,19 @@
 ion-content.login {
-  --background: var(--his-paper);
+  --background: transparent;
 }
 
 .login-shell {
   display: grid;
   min-height: 100dvh;
-  background: var(--his-paper);
+  background: transparent;
 }
 
 .login-story {
   position: relative;
   overflow: hidden;
   padding: calc(var(--his-space-6) + var(--ion-safe-area-top)) var(--his-space-5) var(--his-space-7);
-  background:
-    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.85), transparent 26%),
-    radial-gradient(circle at 88% 78%, rgba(26, 167, 255, 0.55), transparent 34%),
-    linear-gradient(165deg, #e9fffb 0%, #7af0e4 46%, #4eb6ff 100%);
-  color: #06424a;
+  background: transparent;
+  color: var(--his-ink);
 }
 
 .login-story-copy {
@@ -69,7 +66,7 @@ ion-content.login {
   text-transform: uppercase;
 }
 
-.login-story .login-eyebrow { color: #007a8a; }
+.login-story .login-eyebrow { color: var(--his-celadon-deep); }
 
 .login-display {
   margin: 0 0 var(--his-space-4);
@@ -80,12 +77,12 @@ ion-content.login {
   letter-spacing: -0.03em;
 }
 
-.login-story p { margin: 0 0 var(--his-space-4); color: #0b5560; }
+.login-story p { margin: 0 0 var(--his-space-4); color: var(--his-ink-soft); }
 
 .login-steps {
   min-height: 1.6em;
   margin-top: var(--his-space-2);
-  color: #06424a;
+  color: var(--his-ink);
   font-family: var(--his-font-display);
   font-size: var(--his-text-lg);
 }
@@ -105,7 +102,60 @@ ion-content.login {
 .login-panel .his-lede { max-width: 36rem; }
 
 .login-card {
+  position: relative;
   width: min(440px, 100%);
+  padding: var(--his-space-5);
+  overflow: hidden;
+  border-radius: 32px;
+  background:
+    linear-gradient(160deg, var(--his-glass-shine), transparent 34%),
+    linear-gradient(180deg, var(--his-glass-strong), var(--his-glass));
+  border: 1px solid var(--his-glass-stroke);
+  box-shadow:
+    inset 0 1px 0 var(--his-glass-shine),
+    inset 0 -18px 30px rgba(255, 255, 255, 0.08),
+    var(--his-glass-shadow);
+  backdrop-filter: blur(32px) saturate(1.85);
+  -webkit-backdrop-filter: blur(32px) saturate(1.85);
+}
+
+.login-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12%;
+  width: 54%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--his-glass-shine), transparent);
+  pointer-events: none;
+}
+
+.login-card ion-input {
+  --background: rgba(255, 255, 255, 0.28);
+  --border-color: var(--his-glass-stroke);
+  --border-radius: 16px;
+  --color: var(--his-ink);
+  --placeholder-color: var(--his-ink-soft);
+  --highlight-color: var(--his-celadon);
+}
+
+.login-card ion-button[type='submit'] {
+  --background: transparent;
+  --background-hover: transparent;
+  --background-activated: transparent;
+  --box-shadow: none;
+  --border-width: 0;
+}
+
+.login-card ion-button[type='submit']::part(native) {
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05) 42%),
+    linear-gradient(180deg, #7dfff2, #00d6c8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 24px rgba(0, 180, 190, 0.28);
 }
 
 .login-card ion-input.ng-invalid.ng-untouched {
@@ -129,9 +179,10 @@ ion-content.login {
   .login-story { min-height: 34dvh; padding-bottom: var(--his-space-8); }
   .login-panel {
     margin-top: -28px;
-    border-radius: var(--his-radius-lg) var(--his-radius-lg) 0 0;
-    background: var(--his-paper-raised);
-    box-shadow: var(--his-shadow-3);
+    background: transparent;
+  }
+  .login-card {
+    border-radius: 32px 32px 24px 24px;
   }
   .login-panel {
     @starting-style {
@@ -146,8 +197,31 @@ ion-content.login {
   }
 }
 
+.ion-palette-dark .login-card ion-input {
+  --background: rgba(255, 255, 255, 0.08);
+}
+
+.ion-palette-dark ion-app {
+  background:
+    radial-gradient(circle at 16% 10%, rgba(62, 240, 222, 0.35), transparent 26%),
+    radial-gradient(circle at 84% 16%, rgba(78, 182, 255, 0.32), transparent 28%),
+    radial-gradient(circle at 60% 90%, rgba(0, 179, 164, 0.28), transparent 34%),
+    linear-gradient(165deg, #08343c 0%, #06282e 52%, #0a3d55 100%);
+}
+
 @media (min-width: 960px) {
   .login-shell { grid-template-columns: minmax(0, 1.2fr) minmax(420px, 0.8fr); }
+  .login-story-copy {
+    padding: var(--his-space-6);
+    border-radius: 32px;
+    background:
+      linear-gradient(160deg, var(--his-glass-shine), transparent 36%),
+      linear-gradient(180deg, var(--his-glass-strong), var(--his-glass));
+    border: 1px solid var(--his-glass-stroke);
+    box-shadow: inset 0 1px 0 var(--his-glass-shine), var(--his-glass-shadow);
+    backdrop-filter: blur(28px) saturate(1.8);
+    -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  }
   .login-story,
   .login-panel {
     display: flex;
