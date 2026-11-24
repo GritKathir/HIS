@@ -63,7 +63,8 @@ import { RichTextComponent } from '../../components/rich-text.component';
 import { readVitals, vitalsControls, VitalsFormComponent } from '../../components/vitals-form.component';
 import { YesNoComponent } from '../../components/yes-no.component';
 import { DISCHARGE_REASONS, HABIT_LEVELS, INTAKES, PRE_HOSPITAL } from '../../masters';
-import { SpeechService } from '../../speech.service';
+import { InpatientVoiceComponent } from '../../voice/inpatient-voice.component';
+import type { VoiceTranscript } from '../../voice/inpatient-voice.service';
 
 @Component({
   selector: 'app-inpatient',
@@ -91,6 +92,7 @@ import { SpeechService } from '../../speech.service';
     VitalsFormComponent,
     PainScaleComponent,
     ClockFieldComponent,
+    InpatientVoiceComponent,
   ],
   templateUrl: './inpatient.page.html',
 })
@@ -100,7 +102,6 @@ export class InpatientPage {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   readonly store = inject(ClinicalStore);
-  private readonly speech = inject(SpeechService);
   private readonly inpatientApi = inject(InpatientApi);
   private readonly directory = inject(InpatientDirectory);
   private readonly auth = inject(AuthService);
@@ -685,14 +686,33 @@ export class InpatientPage {
     this.notice.set('Consent recorded for this admission.');
   }
 
-  async dictate(): Promise<void> {
-    if (!this.form.controls.dictation.value) return;
-    try {
-      const text = await this.speech.listen();
-      this.form.controls.observations.setValue(`${this.form.controls.observations.value} ${text}`.trim());
-    } catch (error) {
-      this.errors.set([error instanceof Error ? error.message : 'Voice input failed.']);
+  applyVoice(result: VoiceTranscript): void {
+    if (result.mode === 'prescription') {
+      this.form.controls.medicineName.setValue(result.text);
+      this.notice.set('Medicine transcript is in Medicine name. Search the hospital list, then add it.');
+      return;
     }
+    if (result.mode === 'diagnostic') {
+      this.appendField('investigation', result.text);
+      this.notice.set('Diagnostic transcript added to Investigation.');
+      return;
+    }
+    if (result.mode === 'conversation') {
+      this.appendField('chiefComplaints', result.text);
+      this.notice.set('Conversation transcript added to Chief complaints.');
+      return;
+    }
+    this.form.controls.dictation.setValue(true);
+    this.appendField('observations', result.text);
+    this.notice.set('Dictation added to observations.');
+  }
+
+  private appendField(
+    name: 'investigation' | 'chiefComplaints' | 'observations',
+    text: string,
+  ): void {
+    const prior = String(this.form.controls[name].value ?? '').trim();
+    this.form.controls[name].setValue(prior ? `${prior}\n${text}` : text);
   }
 
   update(): void {

@@ -18,6 +18,7 @@ export interface DoctorProfile {
   specialities: string[];
   qualifications: string[];
   pharmacyName: string;
+  pharmacyId: string;
   diagnosisCentre: string;
   diagnosisCentreId: string;
   voiceEnabled: boolean;

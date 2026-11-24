@@ -25,8 +25,6 @@
     </ul>
     }
     <div class="clinical-actions no-print">
-      <ion-checkbox formControlName="dictation">Dictation</ion-checkbox>
-      <ion-button type="button" fill="outline" (click)="dictate()">Voice</ion-button>
       <ion-button type="button" fill="outline" (click)="consent()">Consent</ion-button>
       <ion-button type="button" fill="outline" [routerLink]="['/tabs/patients', mrNo(), 'rx', 'new']"
         >Write Rx</ion-button
@@ -34,6 +32,7 @@
       <ion-button type="button" fill="outline" [routerLink]="['/tabs/patients', mrNo(), 'rx']">View Rx</ion-button>
       <ion-button type="button" fill="clear" (click)="print()">Print</ion-button>
     </div>
+    <app-inpatient-voice class="no-print" (applied)="applyVoice($event)" />
     <ion-accordion-group [multiple]="true">
       <ion-accordion value="team">
         <ion-item slot="header"><ion-label>Care team and bed</ion-label></ion-item>

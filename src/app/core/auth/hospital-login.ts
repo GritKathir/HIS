@@ -32,7 +32,7 @@ interface HospitalLoginResponse {
   diag_centre_name?: string;
   diag_centre_id?: string | number;
   diagnosis_centre_id?: string | number;
-  pharmacies?: { pharmacy_name?: string }[];
+  pharmacies?: { pharmacy_name?: string; pharmacy_id?: string | number; pharma_id?: string | number }[];
   diag_centres?: { diag_centre_id?: string | number; diag_centre_name?: string }[];
   hospitals?: {
     hptl_clinic_id?: string | number;
@@ -84,6 +84,10 @@ export function sessionFromHospitalLogin(response: HospitalLoginResponse, userId
     specialities,
     qualifications: response.qualifications ?? [],
     pharmacyName: response.pharmacies?.[0]?.pharmacy_name || hospital?.pharma_name || '',
+    pharmacyId:
+      textId(response.pharmacies?.[0]?.pharmacy_id) ||
+      textId(response.pharmacies?.[0]?.pharma_id) ||
+      diagnosisCentreId(response),
     diagnosisCentre:
       response.diag_centre_name || hospital?.diag_centre_name || response.diag_centres?.[0]?.diag_centre_name || '',
     diagnosisCentreId: diagnosisCentreId(response),

@@ -7,6 +7,8 @@ export const environment = {
   apiUrl: 'http://localhost:8088/api',
   hospitalApiUrl: 'http://192.168.10.7:8080/GritRestfulStaging',
   loginUrl: 'http://192.168.10.7:8080/GritRestfulStaging/usercontroller/provlogn',
+  voiceRxUrl: 'http://192.168.10.3:8449',
+  voiceClinicalUrl: 'http://192.168.10.3:8999',
   apiTimeoutMs: 15000,
   useMockApi: true,
 } satisfies AppEnvironment;

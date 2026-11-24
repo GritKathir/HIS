@@ -5,6 +5,8 @@ export interface AppEnvironment {
   apiUrl: string;
   hospitalApiUrl: string;
   loginUrl: string;
+  voiceRxUrl: string;
+  voiceClinicalUrl: string;
   apiTimeoutMs: number;
   useMockApi: boolean;
 }
