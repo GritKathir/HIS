@@ -6,7 +6,7 @@ import { catchError, map, throwError, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiException, toApiException } from '../models/api-error.model';
 
-import type { HospitalCity, HospitalLocation, HospitalOption } from './hospital-masters';
+import { appointmentCounts, type AppointmentDayCount } from './appointment-counts';
 import {
   citiesFromPayload,
   hospitalToday,
@@ -14,6 +14,9 @@ import {
   locationsFromPayload,
   optionsFromPayload,
   parseHospitalBody,
+  type HospitalCity,
+  type HospitalLocation,
+  type HospitalOption,
 } from './hospital-masters';
 import { registrationOutcome, type RegistrationOutcome } from './registration-payload';
 
@@ -59,6 +62,14 @@ export class RegistrationApi {
 
   currentDate(): Observable<Date | null> {
     return this.read('POST', 'adm/curdate?country=IN', { country: 'IN' }).pipe(map(hospitalToday));
+  }
+
+  appointmentCounts(hospitalId: string, fromDate: string, toDate: string): Observable<AppointmentDayCount[]> {
+    return this.read('POST', 'dash/gdocac', {
+      hptl_clinic_id: hospitalId,
+      from_date: fromDate,
+      to_date: toDate,
+    }).pipe(map(appointmentCounts));
   }
 
   register(body: Record<string, unknown>): Observable<RegistrationOutcome> {

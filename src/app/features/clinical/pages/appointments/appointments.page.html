@@ -2,7 +2,7 @@
   <ion-toolbar>
     <ion-title>{{ booking() ? 'Appointment' : 'Appointments' }}</ion-title>
     @if (!booking()) {
-    <ion-button slot="end" routerLink="/tabs/appointments/book">New</ion-button>
+    <ion-button slot="end" routerLink="/tabs/appointments/book" [queryParams]="{ date: selected() }">New</ion-button>
     } @else {
     <ion-button slot="end" fill="clear" routerLink="/tabs/appointments">Calendar</ion-button>
     }
@@ -16,7 +16,14 @@
       <h1>{{ monthLabel() }}</h1>
       <ion-button fill="clear" (click)="shift(1)">Next</ion-button>
     </div>
-    <p class="his-lede">Book a visit, then open the assessment for that patient.</p>
+    <p class="his-lede">Hospital appointments for this month. Tap a day to see visited and not visited.</p>
+    <p class="appt-legend"><span>Appointments</span><span>Visited</span><span>Not visited</span></p>
+    @if (countsLoading()) {
+    <p class="clinical-readonly">Loading hospital appointments.</p>
+    } @if (countsError(); as message) {
+    <p class="clinical-errors" role="alert">{{ message }}</p>
+    <ion-button type="button" fill="outline" (click)="loadMonth()">Try again</ion-button>
+    }
     <div class="appt-weekdays">
       @for (name of ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; track name) {
       <span>{{ name }}</span>
@@ -29,15 +36,31 @@
         @if (day) {
         <strong>{{ day.getDate() }}</strong>
         @if (count(day); as tally) {
-        <span>{{ tally.total }} booked</span>
-        <span>{{ tally.visited }} visited</span>
+        <span class="appt-total">{{ tally.appointments }}</span>
+        <span class="appt-visited">{{ tally.visited }}</span>
+        <span class="appt-missed">{{ tally.notVisited }}</span>
         } }
       </button>
       }
     </div>
     }
     <h2>{{ formatDisplayDate(selected()) }}</h2>
-    @for (item of dayList(); track item.id) {
+    @if (selectedCount(); as tally) {
+    <div class="summary-grid">
+      <div>
+        <p>Appointments</p>
+        <strong>{{ tally.appointments }}</strong>
+      </div>
+      <div>
+        <p>Visited</p>
+        <strong>{{ tally.visited }}</strong>
+      </div>
+      <div>
+        <p>Not visited</p>
+        <strong>{{ tally.notVisited }}</strong>
+      </div>
+    </div>
+    } @for (item of dayList(); track item.id) {
     <a class="patient-card his-glass" [routerLink]="['/tabs/patients', item.mrNo, 'assessment']">
       <strong>{{ item.mrNo }} · {{ patientName(item.mrNo) }}</strong>
       <span>{{ item.visitKind }} · {{ item.source }} · {{ item.department }}</span>

@@ -38,9 +38,19 @@
 }
 
 .appt-day span {
-  color: var(--his-ink-soft);
   font-size: 0.72rem;
 }
+
+.appt-legend {
+  display: flex;
+  gap: 12px;
+  color: var(--his-ink-soft);
+  font-size: 0.8rem;
+}
+
+.appt-total { color: #1d4ed8; }
+.appt-visited { color: #047857; }
+.appt-missed { color: #b45309; }
 
 .appt-day.is-selected {
   border-color: var(--his-celadon);
