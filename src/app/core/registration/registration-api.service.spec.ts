@@ -43,4 +43,30 @@ describe('RegistrationApi', () => {
     expect(request.request.body).toEqual({ name: 'madurai' });
     request.flush(JSON.stringify({ locations: [] }));
   });
+
+  it('posts the inpatient list request', () => {
+    api
+      .inpatients({
+        doc_reg_id: '718',
+        hptl_clinic_id: '222',
+        country: 'IN',
+        imei: '192.168.10.30',
+        type: 'doctor',
+        inpat_type: 'self',
+        floor: 'All',
+      })
+      .subscribe();
+
+    const request = http.expectOne(`${environment.hospitalApiUrl}/inpat/gpat`);
+    expect(request.request.body).toEqual({
+      doc_reg_id: '718',
+      hptl_clinic_id: '222',
+      country: 'IN',
+      imei: '192.168.10.30',
+      type: 'doctor',
+      inpat_type: 'self',
+      floor: 'All',
+    });
+    request.flush(JSON.stringify({ inpat_list: [] }));
+  });
 });

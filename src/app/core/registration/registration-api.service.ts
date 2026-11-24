@@ -19,6 +19,7 @@ import {
   type HospitalLocation,
   type HospitalOption,
 } from './hospital-masters';
+import { inpatientsFromPayload, type HospitalInpatient, type InpatientListRequest } from './inpatient-list';
 import { registrationOutcome, type RegistrationOutcome } from './registration-payload';
 
 @Injectable({ providedIn: 'root' })
@@ -64,6 +65,10 @@ export class RegistrationApi {
 
   currentDate(): Observable<Date | null> {
     return this.read('POST', 'adm/curdate?country=IN', { country: 'IN' }).pipe(map(hospitalToday));
+  }
+
+  inpatients(body: InpatientListRequest): Observable<HospitalInpatient[]> {
+    return this.read('POST', 'inpat/gpat', body).pipe(map(inpatientsFromPayload));
   }
 
   appointmentCounts(hospitalId: string, fromDate: string, toDate: string): Observable<AppointmentDayCount[]> {

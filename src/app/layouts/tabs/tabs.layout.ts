@@ -32,7 +32,13 @@ const LINKS: readonly RailLink[] = [
     icon: 'calendar-outline',
     group: 'Clinical',
   },
-  { href: '/tabs/ward', label: 'Ward', hint: 'Beds and inpatients', icon: 'bed-outline', group: 'Clinical' },
+  {
+    href: '/tabs/ward',
+    label: 'Patient Details',
+    hint: 'Inpatients for this doctor',
+    icon: 'bed-outline',
+    group: 'Clinical',
+  },
   { href: '/tabs/profile', label: 'Profile', hint: 'Licence and speciality', icon: 'person-outline', group: 'Account' },
   {
     href: '/tabs/settings',

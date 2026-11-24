@@ -1,13 +1,32 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { IonContent, IonHeader, IonSearchbar, IonSelect, IonSelectOption, IonTitle, IonToolbar } from '@ionic/angular';
+import {
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonSearchbar,
+  IonSelect,
+  IonSelectOption,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
 
+import { messageOf } from '../../../../core/models/api-error.model';
+import type { HospitalInpatient } from '../../../../core/registration/inpatient-list';
+import { RegistrationApi } from '../../../../core/registration/registration-api.service';
 import { AuthService } from '../../../../core/services/auth.service';
-import { fullName } from '../../clinical.model';
 import { formatDisplayDate } from '../../clinical.rules';
-import { ClinicalStore } from '../../clinical.store';
-import { FLOORS } from '../../masters';
 
 @Component({
   selector: 'app-ward',
@@ -19,17 +38,18 @@ import { FLOORS } from '../../masters';
     IonToolbar,
     IonTitle,
     IonContent,
+    IonButton,
     IonSearchbar,
     IonSelect,
     IonSelectOption,
   ],
   template: `
     <ion-header>
-      <ion-toolbar><ion-title>Inpatients</ion-title></ion-toolbar>
+      <ion-toolbar><ion-title>Patient Details</ion-title></ion-toolbar>
     </ion-header>
     <ion-content>
       <div class="his-page clinical-page">
-        <h1>Inpatients</h1>
+        <h1>Patient Details</h1>
         <ion-select
           label="Patient type"
           interface="popover"
@@ -44,8 +64,8 @@ import { FLOORS } from '../../masters';
           <ion-select-option value="list">List</ion-select-option>
         </ion-select>
         <ion-select label="Floor" interface="popover" [value]="floor()" (ionChange)="floor.set($event.detail.value)">
-          <ion-select-option value="">All</ion-select-option>
-          @for (item of floors; track item) {
+          <ion-select-option value="All">All</ion-select-option>
+          @for (item of floors(); track item) {
             <ion-select-option [value]="item">{{ item }}</ion-select-option>
           }
         </ion-select>
@@ -55,15 +75,26 @@ import { FLOORS } from '../../masters';
           (ionInput)="query.set($event.detail.value ?? '')"
           placeholder="MR no"
         ></ion-searchbar>
-        <p>{{ filtered().length }} inpatients</p>
+        @if (loading()) {
+          <p class="clinical-readonly">Loading hospital patients.</p>
+        }
+        @if (error(); as message) {
+          <p class="clinical-errors" role="alert">{{ message }}</p>
+          <ion-button type="button" fill="outline" (click)="load()">Try again</ion-button>
+        }
+        <p>{{ filtered().length }} patients</p>
         @if (view() === 'graphical') {
-          @for (item of filtered(); track item.mrNo) {
+          @for (item of filtered(); track item.mrNo + item.ipNo + item.name) {
             <a class="patient-card his-glass" [routerLink]="['/tabs/ward', item.mrNo]">
-              <strong>{{ item.mrNo }} · {{ name(item.mrNo) }}</strong>
-              <span>{{ age(item.mrNo) }} | {{ item.ipNo }}</span>
+              <strong>{{ item.mrNo || 'No MR number' }} · {{ item.name || 'Name not sent' }}</strong>
+              <span>{{ item.age }} {{ item.gender }} · {{ item.ipNo }}</span>
               <span>{{ item.speciality }} · {{ item.ward }} / {{ item.bed || 'Bed not allocated' }}</span>
               <span>{{ item.doctor }} · {{ item.floor }} · Admitted {{ format(item.admittedAt) }}</span>
             </a>
+          } @empty {
+            @if (!loading()) {
+              <p>No patients on this list.</p>
+            }
           }
         } @else {
           <table class="clinical-table">
@@ -75,12 +106,12 @@ import { FLOORS } from '../../masters';
               </tr>
             </thead>
             <tbody>
-              @for (item of filtered(); track item.mrNo) {
+              @for (item of filtered(); track item.mrNo + item.ipNo + item.name) {
                 <tr>
                   <td>
                     <a [routerLink]="['/tabs/ward', item.mrNo]">{{ item.mrNo }}</a>
                   </td>
-                  <td>{{ name(item.mrNo) }}</td>
+                  <td>{{ item.name }}</td>
                   <td>{{ item.ward }}</td>
                 </tr>
               }
@@ -92,32 +123,77 @@ import { FLOORS } from '../../masters';
   `,
 })
 export class WardPage {
-  private readonly store = inject(ClinicalStore);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly auth = inject(AuthService);
-  readonly floors = FLOORS;
+  private readonly registrationApi = inject(RegistrationApi);
+  private loadTicket = 0;
   readonly scope = signal('self');
   readonly view = signal('graphical');
-  readonly floor = signal('');
+  readonly floor = signal('All');
   readonly query = signal('');
+  readonly rows = signal<HospitalInpatient[]>([]);
+  readonly floors = signal<string[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
   readonly format = formatDisplayDate;
-  readonly filtered = computed(() =>
-    this.store.inpatients().filter((item) => {
-      const self = item.doctor === (this.auth.session()?.user.fullName ?? '');
-      if (this.scope() === 'self' && !self) return false;
-      if (this.scope() === 'others' && self) return false;
-      if (this.floor() && item.floor !== this.floor()) return false;
-      const term = this.query().trim().toLowerCase();
-      return !term || item.mrNo.toLowerCase().includes(term);
-    }),
-  );
+  readonly filtered = computed(() => {
+    const term = this.query().trim().toLowerCase();
+    return this.rows().filter(
+      (item) => !term || item.mrNo.toLowerCase().includes(term) || item.name.toLowerCase().includes(term),
+    );
+  });
 
-  name(mrNo: string): string {
-    const patient = this.store.patient(mrNo);
-    return patient ? fullName(patient) : mrNo;
+  constructor() {
+    effect(() => {
+      const scope = this.scope();
+      const floor = this.floor();
+      const doctor = this.auth.session()?.doctor;
+      untracked(() => this.load(doctor?.userId ?? '', doctor?.hospitalId ?? '', scope, floor));
+    });
   }
 
-  age(mrNo: string): string {
-    const patient = this.store.patient(mrNo);
-    return patient ? `${patient.age} / ${patient.gender}` : '';
+  load(
+    doctorId = this.auth.session()?.doctor?.userId ?? '',
+    hospitalId = this.auth.session()?.doctor?.hospitalId ?? '',
+    scope = this.scope(),
+    floor = this.floor(),
+  ): void {
+    if (!doctorId || !hospitalId) {
+      this.rows.set([]);
+      this.error.set('Sign in again so the doctor and hospital are known.');
+      return;
+    }
+    const ticket = ++this.loadTicket;
+    this.loading.set(true);
+    this.error.set(null);
+    this.registrationApi
+      .inpatients({
+        doc_reg_id: doctorId,
+        hptl_clinic_id: hospitalId,
+        country: 'IN',
+        imei: '192.168.10.30',
+        type: 'doctor',
+        inpat_type: scope,
+        floor: floor || 'All',
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (rows) => {
+          if (ticket !== this.loadTicket) return;
+          this.rows.set(rows);
+          this.floors.update((current) => uniqueFloors(current, rows));
+          this.loading.set(false);
+        },
+        error: (error: unknown) => {
+          if (ticket !== this.loadTicket) return;
+          this.rows.set([]);
+          this.loading.set(false);
+          this.error.set(messageOf(error));
+        },
+      });
   }
+}
+
+function uniqueFloors(current: string[], rows: HospitalInpatient[]): string[] {
+  return [...new Set([...current, ...rows.map((row) => row.floor).filter(Boolean)])];
 }
