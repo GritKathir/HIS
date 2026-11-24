@@ -153,6 +153,34 @@
   text-align: left;
   vertical-align: top;
 }
+.clinical-readonly {
+  position: relative;
+}
+
+.clinical-readonly::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--his-celadon);
+  box-shadow: 0 0 0 0 rgba(0, 179, 164, 0.6);
+  animation: heartbeat 1.4s ease-out infinite;
+  vertical-align: middle;
+}
+
+a.patient-card,
+.patient-card {
+  transition: transform 180ms var(--motion-ease-standard), box-shadow 180ms var(--motion-ease-standard);
+}
+
+a.patient-card:hover,
+.patient-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--his-shadow-2);
+}
+
 a.patient-card {
   display: grid;
   gap: 4px;

@@ -15,7 +15,6 @@ import { environment } from '../../../../../environments/environment';
 import { messageOf } from '../../../../core/models/api-error.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { safeReturnUrl } from '../../../../core/utils/return-url';
-import { LottieDirective } from '../../../../motion/lottie.directive';
 import { MotionEngine } from '../../../../motion/motion.engine';
 import { OnboardingStepsComponent } from '../../../../motion/onboarding-steps.component';
 import { ParallaxDirective } from '../../../../motion/parallax.directive';
@@ -32,7 +31,6 @@ import { RippleDirective } from '../../../../motion/ripple.directive';
     IonButton,
     IonNote,
     ParallaxDirective,
-    LottieDirective,
     OnboardingStepsComponent,
     PressDirective,
     RippleDirective,
@@ -47,7 +45,7 @@ export class LoginPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly motion = inject(MotionEngine);
 
-  readonly storySteps = ['Morning round', 'Clinical record', 'Quiet handover'];
+  readonly storySteps = ['Morning round', 'Live vitals', 'Quiet handover'];
   readonly showDemo = !environment.production;
   readonly demoUser = 'ssh.omnath';
   readonly submitting = signal(false);

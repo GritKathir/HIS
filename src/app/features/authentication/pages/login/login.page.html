@@ -1,11 +1,31 @@
 <ion-content class="login" [fullscreen]="true">
   <div class="login-shell">
     <section class="login-story" appParallax>
-      <div class="login-mark" data-parallax aria-hidden="true" appLottie="assets/motion/pulse.json"></div>
+      <div class="login-mark" data-parallax aria-hidden="true">
+        <span class="heart-badge">🫀</span>
+      </div>
       <div class="login-story-copy">
         <p class="login-eyebrow">Harvis Hospital</p>
-        <p class="login-display">The record, as calm as the ward.</p>
+        <p class="login-display">Care, measured in a steady rhythm.</p>
         <p>A staff workspace for rounds, results, and handover.</p>
+        <div class="vital-monitor" aria-hidden="true">
+          <svg class="ecg" viewBox="0 0 640 96" focusable="false">
+            <path
+              class="ecg-glow"
+              d="M0 52 H90 L108 52 L124 18 L142 84 L158 36 L176 52 H300 L318 52 L334 12 L352 88 L370 32 L388 52 H640"
+            />
+            <path
+              class="ecg-line"
+              d="M0 52 H90 L108 52 L124 18 L142 84 L158 36 L176 52 H300 L318 52 L334 12 L352 88 L370 32 L388 52 H640"
+            />
+          </svg>
+          <p class="vital-readout"><strong>72</strong> bpm · regular rhythm</p>
+        </div>
+        <ul class="care-chips">
+          <li>🩺 Rounds</li>
+          <li>💊 Treatment</li>
+          <li>📋 Records</li>
+        </ul>
         <app-onboarding-steps [steps]="storySteps" />
       </div>
     </section>

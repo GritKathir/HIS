@@ -27,13 +27,99 @@ ion-content.login {
   z-index: 0;
   right: 9%;
   bottom: 14%;
-  width: min(28vw, 220px);
-  height: min(28vw, 220px);
-  overflow: hidden;
-  border: 2px solid rgba(0, 150, 160, 0.55);
+  display: grid;
+  place-items: center;
+  width: min(28vw, 180px);
+  height: min(28vw, 180px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 50%;
-  opacity: 0.9;
+  background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, 0.85), rgba(0, 179, 164, 0.18));
+  box-shadow: 0 18px 40px rgba(0, 140, 160, 0.18);
   pointer-events: none;
+}
+
+.heart-badge {
+  font-size: 4.2rem;
+  line-height: 1;
+  filter: drop-shadow(0 8px 12px rgba(240, 68, 90, 0.25));
+  animation: heartbeat 1.15s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.vital-monitor {
+  margin: 0 0 var(--his-space-4);
+  padding: 12px 14px 8px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(6, 52, 60, 0.92), rgba(8, 70, 84, 0.88));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 16px 30px rgba(6, 52, 60, 0.18);
+}
+
+.ecg {
+  display: block;
+  width: 100%;
+  height: 72px;
+}
+
+.ecg-glow,
+.ecg-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 140 520;
+  animation: ecg-scan 2.6s linear infinite;
+}
+
+.ecg-glow {
+  stroke: rgba(0, 214, 196, 0.35);
+  stroke-width: 8;
+}
+
+.ecg-line {
+  stroke: #7dfff2;
+  stroke-width: 2.4;
+}
+
+.vital-readout {
+  margin: 0;
+  color: #d8fff8;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+
+.vital-readout strong {
+  color: #ffffff;
+  font-size: 1.05rem;
+}
+
+.care-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 var(--his-space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.care-chips li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  color: var(--his-ink);
+  font-size: 0.86rem;
+  backdrop-filter: blur(12px);
+}
+
+@keyframes heartbeat {
+  0%,
+  100% { transform: scale(1); }
+  18% { transform: scale(1.14); }
+  32% { transform: scale(1); }
+  48% { transform: scale(1.08); }
+}
+
+@keyframes ecg-scan {
+  to { stroke-dashoffset: -660; }
 }
 
 .login-mark svg {

@@ -28,9 +28,11 @@
   height: 100dvh;
   padding: calc(18px + var(--ion-safe-area-top, 0px)) 14px calc(14px + var(--ion-safe-area-bottom, 0px));
   overflow: auto;
-  background: #ffffff;
-  border-right: 1px solid rgba(0, 120, 140, 0.14);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(243, 255, 251, 0.82));
+  border-right: 1px solid rgba(255, 255, 255, 0.7);
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(18px) saturate(1.4);
 }
 
 .rail-brand,
@@ -136,6 +138,7 @@
 .rail-link.is-active .rail-icon {
   background: #ffffff;
   color: var(--his-celadon-deep);
+  animation: heartbeat 1.6s ease-in-out infinite;
 }
 
 .rail-footer {
