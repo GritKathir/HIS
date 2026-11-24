@@ -4,6 +4,7 @@ import type { Observable } from 'rxjs';
 import { catchError, map, throwError, timeout } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
+import { NetworkLog } from '../http/network-log';
 import { ApiException, toApiException } from '../models/api-error.model';
 
 import { appointmentCounts, type AppointmentDayCount } from './appointment-counts';
@@ -23,6 +24,7 @@ import { registrationOutcome, type RegistrationOutcome } from './registration-pa
 @Injectable({ providedIn: 'root' })
 export class RegistrationApi {
   private readonly http = inject(HttpClient);
+  private readonly network = inject(NetworkLog);
 
   salutations(): Observable<HospitalOption[]> {
     return this.read('GET', 'gen/sal').pipe(map(optionsFromPayload));
@@ -77,8 +79,10 @@ export class RegistrationApi {
   }
 
   private read(method: 'GET' | 'POST', path: string, body?: unknown): Observable<unknown> {
+    const url = hospitalUrl(path);
+    this.network.request(url, body ?? null);
     return this.http
-      .request(method, hospitalUrl(path), {
+      .request(method, url, {
         body,
         responseType: 'text',
         headers: {
@@ -90,12 +94,18 @@ export class RegistrationApi {
         timeout(environment.apiTimeoutMs),
         map((raw) => {
           try {
-            return parseHospitalBody(raw);
+            const parsed = parseHospitalBody(raw);
+            this.network.response(url, parsed);
+            return parsed;
           } catch {
+            this.network.response(url, raw);
             throw new ApiException('unknown', 'The hospital service response could not be read.');
           }
         }),
-        catchError((error: unknown) => throwError(() => toApiException(error))),
+        catchError((error: unknown) => {
+          if (!(error instanceof ApiException)) this.network.response(url, error);
+          return throwError(() => (error instanceof ApiException ? error : toApiException(error)));
+        }),
       );
   }
 }
