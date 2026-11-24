@@ -1,4 +1,4 @@
-import { decryptText } from '../auth/hospital-cipher';
+import { displaySecret } from '../auth/hospital-cipher';
 
 export interface CatalogOption {
   id: string;
@@ -259,7 +259,5 @@ function text(value: unknown): string {
 }
 
 function plain(value: string): string {
-  if (!/^[A-Za-z0-9+/]+=*$/.test(value) || value.length < 16) return value;
-  const decoded = decryptText(value).trim();
-  return decoded && /^[\u0020-\u007e]+$/.test(decoded) ? decoded : value;
+  return displaySecret(value);
 }

@@ -1,4 +1,4 @@
-import { decryptText } from '../auth/hospital-cipher';
+import { displaySecret } from '../auth/hospital-cipher';
 
 export interface InpatientListRequest {
   doc_reg_id: string;
@@ -15,6 +15,10 @@ export interface HospitalInpatient {
   name: string;
   age: string;
   gender: string;
+  mobile: string;
+  address1: string;
+  address2: string;
+  zipcode: string;
   ipNo: string;
   speciality: string;
   ward: string;
@@ -91,6 +95,10 @@ function toInpatient(row: Record<string, unknown>): HospitalInpatient {
     name: joined || field(row, ['pat_name', 'patient_name', 'name', 'client_name']),
     age: field(row, ['age']),
     gender: field(row, ['gender', 'sex']),
+    mobile: field(row, ['mobile']),
+    address1: field(row, ['address1']),
+    address2: field(row, ['address2']),
+    zipcode: field(row, ['zipcode']),
     ipNo: field(row, ['hosp_inp_id', 'ip_no', 'ipno', 'inpat_no']),
     speciality: field(row, ['speciality', 'spec_name', 'spl_name', 'specialization']),
     ward: field(row, ['ward_name', 'ward', 'ward_desc']),
@@ -130,9 +138,5 @@ function field(row: Record<string, unknown>, keys: string[]): string {
 }
 
 function plain(value: string): string {
-  if (!/^[A-Za-z0-9+/]+=*$/.test(value) || value.length < 16) {
-    return value;
-  }
-  const decoded = decryptText(value).trim();
-  return decoded && /^[\u0020-\u007e]+$/.test(decoded) ? decoded : value;
+  return displaySecret(value);
 }

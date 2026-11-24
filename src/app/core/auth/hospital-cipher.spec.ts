@@ -1,4 +1,4 @@
-import { decryptText, decryptWire, encryptForWire, encryptText } from './hospital-cipher';
+import { decryptText, decryptWire, displaySecret, encryptForWire, encryptText } from './hospital-cipher';
 import { hospitalLoginBody } from './hospital-login';
 
 const postmanBody =
@@ -23,6 +23,17 @@ describe('hospital cipher', () => {
     expect(wire.startsWith('"')).toBe(false);
     expect(decryptWire(wire)).toBe(payload);
     expect(decryptWire(JSON.stringify(wire))).toBe(payload);
+  });
+
+  it('shows the hospital patient fields in plain text', () => {
+    expect(displaySecret('gruRv+Tky5sEqucVXicEvA==')).toBe('RAJAN');
+    expect(displaySecret('fEGVd2q6JqDCgIp+spr8GQ==')).toBe('');
+    expect(displaySecret('FpLTEWc1z45ornxRuA7JzdbyIn/WQg7L+okEDOxhA28=')).toBe('S/O MARUTHACHALAM');
+    expect(displaySecret('NnVN3tgAK7RCnq2Y4WPnCA==')).toBe('Male');
+    expect(displaySecret('TDRAY6zVNc62LE5kKW75oQ==')).toBe('999410720');
+    expect(displaySecret('Hb99YlhqE34x26dWHGeTww==')).toBe('KG CHAVADI');
+    expect(displaySecret('VbXyp8PC7MkHuOQFzuSGDA==')).toBe('641008');
+    expect(displaySecret('Iyer')).toBe('Iyer');
   });
 
   it('returns an empty string when the ciphertext is blank', () => {

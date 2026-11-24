@@ -88,7 +88,8 @@ import { formatDisplayDate } from '../../clinical.rules';
           @for (item of filtered(); track item.mrNo + item.ipNo + item.name) {
             <a class="patient-card his-glass" [routerLink]="['/tabs/ward', item.mrNo]">
               <strong>{{ item.mrNo || 'No MR number' }} · {{ item.name || 'Name not sent' }}</strong>
-              <span>{{ item.age }} {{ item.gender }} · {{ item.ipNo }}</span>
+              <span>{{ item.age }} {{ item.gender }} · {{ item.mobile }} · {{ item.ipNo }}</span>
+              <span>{{ item.address1 }} {{ item.address2 }} {{ item.zipcode }}</span>
               <span>{{ item.speciality }} · {{ item.ward }} / {{ item.bed || 'Bed not allocated' }}</span>
               <span>{{ item.doctor }} · {{ item.floor }} · Admitted {{ format(item.admittedAt) }}</span>
             </a>

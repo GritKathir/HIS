@@ -333,10 +333,9 @@ export class InpatientPage {
     return this.store.admission(this.mrNo());
   }
   headerPatient(): ClinicalPatient | null {
-    const local = this.patient();
-    if (local) return local;
     const detail = this.detail();
-    if (!detail) return null;
+    const local = this.patient();
+    if (!detail) return local;
     return {
       mrNo: detail.mrNo,
       photo: '',

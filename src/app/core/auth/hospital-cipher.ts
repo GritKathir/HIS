@@ -36,6 +36,19 @@ export function decryptWire(body: string | null | undefined): string {
   return decryptText(cipher);
 }
 
+/** Shows a hospital field in plain text. Ciphertext is decrypted; an empty secret stays blank. */
+export function displaySecret(value: string | null | undefined): string {
+  const trimmed = value?.trim() ?? '';
+  if (!trimmed || !isHospitalCipher(trimmed)) {
+    return trimmed;
+  }
+  return decryptText(trimmed).replaceAll('\u0000', '').trim();
+}
+
+function isHospitalCipher(value: string): boolean {
+  return value.length >= 16 && value.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(value);
+}
+
 export function decryptText(text: string | null | undefined): string {
   if (text === undefined || text === null || text === '') {
     return '';
