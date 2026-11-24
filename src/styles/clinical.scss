@@ -216,7 +216,95 @@ a.patient-card {
   background: rgba(0, 179, 164, 0.25);
 }
 
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.page-head h1 {
+  margin: 0;
+}
+
+.filter-panel {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 20px;
+}
+
+.filter-row {
+  display: grid;
+  gap: 12px;
+}
+
+.filter-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.filter-field > span {
+  color: var(--his-ink-soft);
+  font-size: 0.75rem;
+  font-weight: var(--his-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.segment {
+  display: inline-flex;
+  width: fit-content;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(0, 140, 150, 0.16);
+}
+
+.segment button {
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: transparent;
+  color: var(--his-ink-soft);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.segment button.is-on {
+  background: linear-gradient(180deg, #1ac7b8, #009e91);
+  color: #043038;
+  box-shadow: 0 6px 14px rgba(0, 158, 145, 0.22);
+}
+
+.filter-floor ion-select {
+  --background: rgba(255, 255, 255, 0.86);
+  --border-radius: 14px;
+  --padding-start: 12px;
+  min-height: 42px;
+}
+
+.filter-panel ion-searchbar {
+  --background: rgba(255, 255, 255, 0.9);
+  --border-radius: 14px;
+  --box-shadow: none;
+  padding: 0;
+}
+
+.filter-count {
+  margin: 0;
+  color: var(--his-ink-soft);
+  font-size: 0.86rem;
+}
+
 @media (min-width: 800px) {
+  .filter-row {
+    grid-template-columns: auto auto minmax(180px, 240px);
+    align-items: end;
+  }
   .clinical-grid {
     grid-template-columns: 1fr 1fr;
   }

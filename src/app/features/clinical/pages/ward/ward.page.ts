@@ -50,33 +50,55 @@ import { formatDisplayDate } from '../../clinical.rules';
     </ion-header>
     <ion-content>
       <div class="his-page clinical-page">
-        <h1>Patient Details</h1>
-        <ion-button routerLink="/tabs/patients/register">Register patient</ion-button>
-        <ion-select
-          label="Patient type"
-          interface="popover"
-          [value]="scope()"
-          (ionChange)="scope.set($event.detail.value)"
-        >
-          <ion-select-option value="self">Self</ion-select-option>
-          <ion-select-option value="others">Others</ion-select-option>
-        </ion-select>
-        <ion-select label="View" interface="popover" [value]="view()" (ionChange)="view.set($event.detail.value)">
-          <ion-select-option value="graphical">Graphical</ion-select-option>
-          <ion-select-option value="list">List</ion-select-option>
-        </ion-select>
-        <ion-select label="Floor" interface="popover" [value]="floor()" (ionChange)="floor.set($event.detail.value)">
-          <ion-select-option value="All">All</ion-select-option>
-          @for (item of floors(); track item) {
-            <ion-select-option [value]="item">{{ item }}</ion-select-option>
-          }
-        </ion-select>
-        <ion-searchbar
-          label="MR no"
-          [value]="query()"
-          (ionInput)="query.set($event.detail.value ?? '')"
-          placeholder="MR no"
-        ></ion-searchbar>
+        <div class="page-head">
+          <div>
+            <p class="his-kicker">Inpatients</p>
+            <h1>Patient Details</h1>
+          </div>
+          <ion-button routerLink="/tabs/patients/register">Register patient</ion-button>
+        </div>
+        <section class="filter-panel his-glass" aria-label="Filter patients">
+          <div class="filter-row">
+            <div class="filter-field">
+              <span>Patient type</span>
+              <div class="segment" role="group" aria-label="Patient type">
+                <button type="button" [class.is-on]="scope() === 'self'" (click)="scope.set('self')">Self</button>
+                <button type="button" [class.is-on]="scope() === 'others'" (click)="scope.set('others')">Others</button>
+              </div>
+            </div>
+            <div class="filter-field">
+              <span>View</span>
+              <div class="segment" role="group" aria-label="View">
+                <button type="button" [class.is-on]="view() === 'graphical'" (click)="view.set('graphical')">
+                  Graphical
+                </button>
+                <button type="button" [class.is-on]="view() === 'list'" (click)="view.set('list')">List</button>
+              </div>
+            </div>
+            <div class="filter-field filter-floor">
+              <span>Floor</span>
+              <ion-select
+                interface="popover"
+                fill="outline"
+                aria-label="Floor"
+                [value]="floor()"
+                (ionChange)="floor.set($event.detail.value)"
+              >
+                <ion-select-option value="All">All floors</ion-select-option>
+                @for (item of floors(); track item) {
+                  <ion-select-option [value]="item">{{ item }}</ion-select-option>
+                }
+              </ion-select>
+            </div>
+          </div>
+          <ion-searchbar
+            label="Search patients"
+            [value]="query()"
+            (ionInput)="query.set($event.detail.value ?? '')"
+            placeholder="Search MR number or name"
+          ></ion-searchbar>
+          <p class="filter-count">{{ filtered().length }} patients</p>
+        </section>
         @if (loading()) {
           <p class="clinical-readonly">Loading hospital patients.</p>
         }
@@ -84,7 +106,6 @@ import { formatDisplayDate } from '../../clinical.rules';
           <p class="clinical-errors" role="alert">{{ message }}</p>
           <ion-button type="button" fill="outline" (click)="load()">Try again</ion-button>
         }
-        <p>{{ filtered().length }} patients</p>
         @if (view() === 'graphical') {
           @for (item of filtered(); track item.mrNo + item.ipNo + item.name) {
             <a class="patient-card his-glass" [routerLink]="['/tabs/ward', item.mrNo]">
