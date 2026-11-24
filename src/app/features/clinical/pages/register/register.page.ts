@@ -20,6 +20,7 @@ import { optionLabel, RegistrationCatalog } from '../../../../core/registration/
 import { registrationPayload } from '../../../../core/registration/registration-payload';
 import { AuthService } from '../../../../core/services/auth.service';
 import { CameraService } from '../../../../core/services/native/camera.service';
+import { fileToPayload, sourceToPayload } from '../../../../core/utils/image-base64';
 import { PROFILE_PLACEHOLDER } from '../../../../core/utils/image-src';
 import type { ClinicalPatient } from '../../clinical.model';
 import { ageFromDob, registrationErrors } from '../../clinical.rules';
@@ -57,6 +58,10 @@ export class RegisterPage {
   readonly step = signal(0);
   readonly errors = signal<string[]>([]);
   readonly photo = signal('');
+  readonly profileImage = signal('');
+  readonly idProofName = signal('');
+  readonly idProofData = signal('');
+  readonly idProofPreview = signal('');
   readonly locationHits = signal<HospitalLocation[]>([]);
   readonly cityHits = signal<HospitalCity[]>([]);
   readonly lookupMessage = signal('');
@@ -103,8 +108,6 @@ export class RegisterPage {
     referralChannel: [''],
   });
   readonly addressIds = signal<{ locationId: string; cityId: string; stateId: string; countryId: string } | null>(null);
-  idProofName = '';
-  idProofData = '';
 
   constructor() {
     this.catalog.load();
@@ -254,19 +257,41 @@ export class RegisterPage {
   }
 
   async takePhoto(): Promise<void> {
-    const photo = await this.camera.capture();
-    if (photo) this.photo.set(photo);
+    await this.storePhoto(() => this.camera.capture());
   }
 
-  onId(event: Event): void {
+  async choosePhoto(): Promise<void> {
+    await this.storePhoto(() => this.camera.pickFromGallery());
+  }
+
+  clearPhoto(): void {
+    this.photo.set('');
+    this.profileImage.set('');
+  }
+
+  async onId(event: Event): Promise<void> {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
-    this.idProofName = file.name;
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.idProofData = String(reader.result ?? '');
-    };
-    reader.readAsDataURL(file);
+    try {
+      const encoded = await fileToPayload(file);
+      this.idProofName.set(file.name);
+      this.idProofData.set(encoded.base64);
+      this.idProofPreview.set(encoded.preview);
+    } catch {
+      this.errors.set(['The ID proof could not be read.']);
+    }
+  }
+
+  private async storePhoto(read: () => Promise<string | null>): Promise<void> {
+    try {
+      const source = await read();
+      if (!source) return;
+      const encoded = await sourceToPayload(source);
+      this.photo.set(encoded.preview || source);
+      this.profileImage.set(encoded.base64);
+    } catch (error) {
+      this.errors.set([messageOf(error)]);
+    }
   }
 
   next(): void {
@@ -303,8 +328,8 @@ export class RegisterPage {
       bloodGroup: optionLabel(this.catalog.bloodGroups(), value.bloodGroup),
       language: optionLabel(this.catalog.languages(), value.language),
       donateBlood: value.donateBlood,
-      idProofName: this.idProofName,
-      idProofData: this.idProofData,
+      idProofName: this.idProofName(),
+      idProofData: this.idProofData(),
       address1: value.address1,
       address2: value.address2,
       zipcode: value.zipcode,
@@ -368,6 +393,8 @@ export class RegisterPage {
           referralId: value.referralChannel,
           passport: value.passport,
           donateBlood: value.donateBlood,
+          profileImage: this.profileImage(),
+          idProof: this.idProofData(),
         }),
       )
       .pipe(takeUntilDestroyed(this.destroyRef))

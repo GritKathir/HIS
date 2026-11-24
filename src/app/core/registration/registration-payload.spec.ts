@@ -36,10 +36,12 @@ describe('registration payload', () => {
       referralId: '7',
       passport: 'C9876543',
       donateBlood: false,
+      profileImage: 'photo-base64',
+      idProof: 'proof-base64',
     });
 
     expect(body).toMatchObject({
-      profile_image: '',
+      profile_image: 'photo-base64',
       salutation: '1',
       first_name: 'eXgO7ewDfcco2UAjin8vEQ==',
       middle_name: 'Kj1z+fsS/wQrHWTM+X8m+g==',
@@ -57,7 +59,7 @@ describe('registration payload', () => {
       email: 'GrXX/YmZCpTdovqVHfLb+oB2CiNeSkUy7dLCyn9mso8=',
       hptl_clinic_id: '222',
       country: 'IN',
-      id_proof: '',
+      id_proof: 'proof-base64',
       rep: true,
       diag_centre_id: '27',
       blood_group: 'B +ve',

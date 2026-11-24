@@ -1,31 +1,158 @@
-.clinical-page { display: grid; gap: var(--his-space-4); }
-.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-.summary-grid p { margin: 0; color: var(--his-ink-soft); font-size: 0.8rem; }
-.summary-grid strong { display: block; }
-.photo-slot { display: flex; gap: 16px; align-items: center; }
-.photo-slot-image { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #e7f6f3; }
-.clinical-label { display: block; margin: 12px 0 6px; font-size: var(--his-text-sm); font-weight: var(--his-weight-semibold); }
-.clinical-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-.clinical-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.clinical-errors { margin: 0; padding-left: 18px; color: var(--ion-color-danger); }
-.clinical-readonly { margin: 0; padding: 12px; border-radius: 12px; background: var(--his-glass); }
-.patient-header { display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: 20px; }
-.patient-header h2 { margin: 0 0 4px; font-family: var(--his-font-display); }
-.patient-header p { margin: 0; }
-.rte { overflow: hidden; border: 1px solid var(--his-glass-stroke); border-radius: 16px; background: var(--his-glass); }
-.rte-bar { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid var(--his-line); }
-.rte-bar button { border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.45); padding: 6px 8px; }
-.rte-body { min-height: 88px; padding: 10px 12px; }
-.pain-scale { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.pain-scale button { border: 1px solid var(--his-line); border-radius: 12px; background: var(--his-glass); padding: 8px; text-align: left; }
-.pain-scale button.is-selected { border-color: var(--his-celadon); background: rgba(0, 214, 196, 0.28); }
-.clock-field, .bp-pair, .dose-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.clock-field { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.step-row { display: flex; gap: 8px; overflow-x: auto; }
-.step-row button { border: 1px solid var(--his-line); border-radius: 999px; background: transparent; padding: 8px 12px; white-space: nowrap; }
-.step-row button.is-selected { background: var(--his-celadon); color: #043038; }
-.clinical-table { width: 100%; border-collapse: collapse; }
-.clinical-table th, .clinical-table td { padding: 8px; border-bottom: 1px solid var(--his-line); text-align: left; vertical-align: top; }
+.clinical-page {
+  display: grid;
+  gap: var(--his-space-4);
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+.summary-grid p {
+  margin: 0;
+  color: var(--his-ink-soft);
+  font-size: 0.8rem;
+}
+.summary-grid strong {
+  display: block;
+}
+.photo-slot {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.photo-slot-image {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e7f6f3;
+}
+.proof-file {
+  max-width: 100%;
+}
+.proof-preview {
+  width: 160px;
+  max-height: 120px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #e7f6f3;
+}
+.clinical-label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: var(--his-text-sm);
+  font-weight: var(--his-weight-semibold);
+}
+.clinical-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.clinical-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.clinical-errors {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ion-color-danger);
+}
+.clinical-readonly {
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--his-glass);
+}
+.patient-header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 20px;
+}
+.patient-header h2 {
+  margin: 0 0 4px;
+  font-family: var(--his-font-display);
+}
+.patient-header p {
+  margin: 0;
+}
+.rte {
+  overflow: hidden;
+  border: 1px solid var(--his-glass-stroke);
+  border-radius: 16px;
+  background: var(--his-glass);
+}
+.rte-bar {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--his-line);
+}
+.rte-bar button {
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.45);
+  padding: 6px 8px;
+}
+.rte-body {
+  min-height: 88px;
+  padding: 10px 12px;
+}
+.pain-scale {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.pain-scale button {
+  border: 1px solid var(--his-line);
+  border-radius: 12px;
+  background: var(--his-glass);
+  padding: 8px;
+  text-align: left;
+}
+.pain-scale button.is-selected {
+  border-color: var(--his-celadon);
+  background: rgba(0, 214, 196, 0.28);
+}
+.clock-field,
+.bp-pair,
+.dose-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.clock-field {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.step-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+.step-row button {
+  border: 1px solid var(--his-line);
+  border-radius: 999px;
+  background: transparent;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+.step-row button.is-selected {
+  background: var(--his-celadon);
+  color: #043038;
+}
+.clinical-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.clinical-table th,
+.clinical-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--his-line);
+  text-align: left;
+  vertical-align: top;
+}
 a.patient-card {
   display: grid;
   gap: 4px;
@@ -37,17 +164,49 @@ a.patient-card {
   text-align: left;
   text-decoration: none;
 }
-.check-list { display: grid; gap: 6px; max-height: 180px; overflow: auto; padding: 8px; border-radius: 12px; background: var(--his-glass); }
-.tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.tag-row button { border: 1px solid var(--his-line); border-radius: 999px; background: transparent; padding: 6px 10px; }
-.tag-row button.is-selected { background: rgba(0, 179, 164, 0.25); }
+.check-list {
+  display: grid;
+  gap: 6px;
+  max-height: 180px;
+  overflow: auto;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--his-glass);
+}
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tag-row button {
+  border: 1px solid var(--his-line);
+  border-radius: 999px;
+  background: transparent;
+  padding: 6px 10px;
+}
+.tag-row button.is-selected {
+  background: rgba(0, 179, 164, 0.25);
+}
 
 @media (min-width: 800px) {
-  .clinical-grid { grid-template-columns: 1fr 1fr; }
-  .pain-scale { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .clinical-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pain-scale {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media print {
-  ion-header, ion-tab-bar, .app-rail, .rail-toggle, .rail-backdrop, .no-print { display: none !important; }
-  ion-content { position: static; }
+  ion-header,
+  ion-tab-bar,
+  .app-rail,
+  .rail-toggle,
+  .rail-backdrop,
+  .no-print {
+    display: none !important;
+  }
+  ion-content {
+    position: static;
+  }
 }

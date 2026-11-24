@@ -29,7 +29,13 @@
     } @switch (step()) { @case (0) {
     <div class="photo-slot">
       <img class="photo-slot-image" [src]="photo() || placeholder" alt="Patient photo" />
-      <ion-button type="button" fill="outline" (click)="takePhoto()">Take photo</ion-button>
+      <div class="clinical-actions">
+        <ion-button type="button" fill="outline" (click)="takePhoto()">Take photo</ion-button>
+        <ion-button type="button" fill="outline" (click)="choosePhoto()">Choose photo</ion-button>
+        @if (profileImage()) {
+        <ion-button type="button" fill="clear" (click)="clearPhoto()">Remove</ion-button>
+        }
+      </div>
     </div>
     <ion-select label="Salutation *" interface="popover" formControlName="salutation">
       @for (item of catalog.salutations(); track item.id) {
@@ -118,9 +124,11 @@
     <app-yes-no label="Willing to donate blood" formControlName="donateBlood"></app-yes-no>
     } @case (4) {
     <span class="clinical-label">Upload ID proof</span>
-    <input type="file" accept="image/*,.pdf" (change)="onId($event)" />
-    @if (idProofName) {
-    <p>Attached {{ idProofName }}</p>
+    <input class="proof-file" type="file" accept="image/*,.pdf" (change)="onId($event)" />
+    @if (idProofPreview()) {
+    <img class="proof-preview" [src]="idProofPreview()" alt="ID proof preview" />
+    } @if (idProofName()) {
+    <p>Attached {{ idProofName() }}</p>
     } } @case (5) {
     <ion-input label="Address 1" formControlName="address1" labelPlacement="stacked" fill="outline"></ion-input>
     <ion-input label="Address 2" formControlName="address2" labelPlacement="stacked" fill="outline"></ion-input>

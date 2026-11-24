@@ -32,6 +32,8 @@ export interface RegistrationDraft {
   referralId: string;
   passport: string;
   donateBlood: boolean;
+  profileImage: string;
+  idProof: string;
 }
 
 export interface RegistrationOutcome {
@@ -45,7 +47,7 @@ export interface RegistrationOutcome {
 
 export function registrationPayload(draft: RegistrationDraft): Record<string, unknown> {
   return {
-    profile_image: '',
+    profile_image: draft.profileImage,
     salutation: draft.salutationId,
     first_name: secret(draft.firstName),
     middle_name: secret(draft.middleName),
@@ -78,7 +80,7 @@ export function registrationPayload(draft: RegistrationDraft): Record<string, un
     ],
     hptl_clinic_id: draft.hospitalId,
     country: 'IN',
-    id_proof: '',
+    id_proof: draft.idProof,
     rep: true,
     diag_centre_id: draft.diagnosisCentreId,
     blood_group: draft.bloodGroup,
