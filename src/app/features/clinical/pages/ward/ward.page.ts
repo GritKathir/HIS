@@ -23,6 +23,7 @@ import {
 } from '@ionic/angular';
 
 import { messageOf } from '../../../../core/models/api-error.model';
+import { InpatientDirectory } from '../../../../core/registration/inpatient-directory';
 import type { HospitalInpatient } from '../../../../core/registration/inpatient-list';
 import { RegistrationApi } from '../../../../core/registration/registration-api.service';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -126,6 +127,7 @@ export class WardPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly auth = inject(AuthService);
   private readonly registrationApi = inject(RegistrationApi);
+  private readonly directory = inject(InpatientDirectory);
   private loadTicket = 0;
   readonly scope = signal('self');
   readonly view = signal('graphical');
@@ -178,10 +180,11 @@ export class WardPage {
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (rows) => {
+        next: (board) => {
           if (ticket !== this.loadTicket) return;
-          this.rows.set(rows);
-          this.floors.update((current) => uniqueFloors(current, rows));
+          this.rows.set(board.patients);
+          this.directory.remember(board.patients);
+          this.floors.set(board.floors.length ? board.floors : uniqueFloors(this.floors(), board.patients));
           this.loading.set(false);
         },
         error: (error: unknown) => {

@@ -1,5 +1,16 @@
 import { Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -18,8 +29,30 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
+import { catchError, forkJoin, of } from 'rxjs';
 
-import type { AdmissionRecord, ClinicalDocument, ClockTime, FluidEntry, MedicineRow } from '../../clinical.model';
+import { messageOf } from '../../../../core/models/api-error.model';
+import { InpatientApi } from '../../../../core/registration/inpatient-api.service';
+import type {
+  CatalogOption,
+  ChargeLine,
+  FluidLine,
+  InpatientDetail,
+  NoteLine,
+  VisitLine,
+} from '../../../../core/registration/inpatient-catalog';
+import { InpatientDirectory } from '../../../../core/registration/inpatient-directory';
+import { admissionUpdate, clock24 } from '../../../../core/registration/inpatient-payload';
+import { AuthService } from '../../../../core/services/auth.service';
+import { fileToPayload } from '../../../../core/utils/image-base64';
+import type {
+  AdmissionRecord,
+  ClinicalDocument,
+  ClinicalPatient,
+  ClockTime,
+  FluidEntry,
+  MedicineRow,
+} from '../../clinical.model';
 import { emptyTime } from '../../clinical.model';
 import { formatDisplayDate } from '../../clinical.rules';
 import { ClinicalStore } from '../../clinical.store';
@@ -29,22 +62,7 @@ import { PatientHeaderComponent } from '../../components/patient-header.componen
 import { RichTextComponent } from '../../components/rich-text.component';
 import { readVitals, vitalsControls, VitalsFormComponent } from '../../components/vitals-form.component';
 import { YesNoComponent } from '../../components/yes-no.component';
-import {
-  ANAESTHESIA_TYPES,
-  CHARGE_TYPES,
-  DISCHARGE_REASONS,
-  DOCTORS,
-  FLUID_TYPES,
-  GLUCOSE_TYPES,
-  HABIT_LEVELS,
-  INTAKES,
-  PRE_HOSPITAL,
-  REPORT_TYPES,
-  SESSIONS,
-  SIDE_EFFECTS,
-  SPECIALITIES,
-  WARDS,
-} from '../../masters';
+import { DISCHARGE_REASONS, HABIT_LEVELS, INTAKES, PRE_HOSPITAL } from '../../masters';
 import { SpeechService } from '../../speech.service';
 
 @Component({
@@ -83,24 +101,45 @@ export class InpatientPage {
   private readonly location = inject(Location);
   readonly store = inject(ClinicalStore);
   private readonly speech = inject(SpeechService);
+  private readonly inpatientApi = inject(InpatientApi);
+  private readonly directory = inject(InpatientDirectory);
+  private readonly auth = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
   readonly errors = signal<string[]>([]);
   readonly notice = signal('');
   readonly medicines = signal<MedicineRow[]>([]);
   readonly documents = signal<ClinicalDocument[]>([]);
   readonly format = formatDisplayDate;
-  readonly specialities = SPECIALITIES;
-  readonly doctors = DOCTORS.map((item) => item.name);
-  readonly wards = WARDS;
-  readonly anaesthesiaTypes = ANAESTHESIA_TYPES;
-  readonly sideEffects = SIDE_EFFECTS;
+  readonly specialities = signal<CatalogOption[]>([]);
+  readonly doctors = signal<CatalogOption[]>([]);
+  readonly surgeons = signal<CatalogOption[]>([]);
+  readonly wards = signal<CatalogOption[]>([]);
+  readonly bedOptions = signal<CatalogOption[]>([]);
+  readonly anaesthetists = signal<CatalogOption[]>([]);
+  readonly anaesthesiaTypes = signal<CatalogOption[]>([]);
+  readonly sideEffects = signal<CatalogOption[]>([]);
+  readonly sessions = signal<CatalogOption[]>([]);
+  readonly charges = signal<CatalogOption[]>([]);
+  readonly fluidCatalog = signal<CatalogOption[]>([]);
+  readonly reportTypes = signal<CatalogOption[]>([]);
+  readonly medicineHits = signal<CatalogOption[]>([]);
+  readonly doctorHits = signal<CatalogOption[]>([]);
+  readonly detail = signal<InpatientDetail | null>(null);
+  readonly visits = signal<VisitLine[]>([]);
+  readonly chargeLines = signal<ChargeLine[]>([]);
+  readonly notes = signal<NoteLine[]>([]);
+  readonly fluidLines = signal<FluidLine[]>([]);
+  readonly selectedMedicine = signal<CatalogOption | null>(null);
+  readonly selectedVisitDoctor = signal<CatalogOption | null>(null);
+  readonly visible = computed(() => this.detail() !== null || this.store.admission(this.mrNo()) !== null);
   readonly intakes = INTAKES;
-  readonly sessions = SESSIONS;
   readonly habits = HABIT_LEVELS;
   readonly preHospital = PRE_HOSPITAL;
-  readonly charges = CHARGE_TYPES;
-  readonly glucoseTypes = GLUCOSE_TYPES;
-  readonly fluidTypes = FLUID_TYPES;
-  readonly reportTypes = REPORT_TYPES;
+  readonly glucoseSessions = ['Morning', 'Afternoon', 'Evening', 'Night'];
+  readonly fluidDirection = signal('input');
+  readonly fluidChoices = computed(() =>
+    this.fluidCatalog().filter((item) => !item.extra || item.extra === this.fluidDirection()),
+  );
   readonly reasons = DISCHARGE_REASONS;
   readonly form = this.formBuilder.nonNullable.group({
     speciality: ['General medicine'],
@@ -123,8 +162,13 @@ export class InpatientPage {
     intake: ['After food'],
     session: ['Thrice a day'],
     morning: [''],
+    afternoon: [''],
     evening: [''],
     night: [''],
+    rs: [''],
+    cns: [''],
+    abd: [''],
+    cvs: [''],
     vitals: this.formBuilder.nonNullable.group(vitalsControls()),
     chiefComplaints: [''],
     presentIllness: [''],
@@ -140,19 +184,21 @@ export class InpatientPage {
     allergies: [false],
     allergyNote: [''],
     pain: [null as number | null],
-    visitDoctor: ['Ananya Rao'],
+    visitQuery: [''],
+    visitDoctor: [''],
     billable: [false],
     observations: [''],
+    chargeQuery: [''],
     charge: [''],
     from: [''],
     to: [''],
     startTime: [emptyTime()],
     endTime: [emptyTime()],
-    glucoseType: ['Before food'],
+    glucoseType: ['Afternoon'],
     fasting: [''],
     fluidTime: [emptyTime()],
     direction: ['Input' as FluidEntry['direction']],
-    fluidType: ['Oral'],
+    fluidType: [''],
     fluid: [''],
     amount: [''],
     reportType: [''],
@@ -164,34 +210,120 @@ export class InpatientPage {
     dischargeReason: [''],
     dictation: [false],
   });
-  private loaded = false;
+  private openedFor = '';
   fileName = '';
   fileData = '';
 
   constructor() {
     effect(() => {
-      const admission = this.store.admission(this.mrNo());
-      if (!admission || this.loaded) return;
-      this.loaded = true;
+      const mrNo = this.mrNo();
+      untracked(() => this.openChart(mrNo));
+    });
+  }
+
+  private openChart(mrNo: string): void {
+    if (this.openedFor === mrNo) return;
+    this.openedFor = mrNo;
+    const admission = this.store.admission(mrNo);
+    if (admission) {
       this.medicines.set(admission.medicines);
       this.documents.set(admission.documents);
-      this.form.patchValue({
-        ...admission,
-        vitals: {
-          height: admission.vitals.height?.toString() ?? '',
-          heightUnit: admission.vitals.heightUnit,
-          weight: admission.vitals.weight?.toString() ?? '',
-          weightUnit: admission.vitals.weightUnit,
-          tempF: admission.vitals.tempF?.toString() ?? '',
-          systolic: admission.vitals.systolic?.toString() ?? '',
-          diastolic: admission.vitals.diastolic?.toString() ?? '',
-          pr: admission.vitals.pr?.toString() ?? '',
-          rr: admission.vitals.rr?.toString() ?? '',
-          spo2: admission.vitals.spo2?.toString() ?? '',
-          cbg: admission.vitals.cbg?.toString() ?? '',
-        },
+    }
+    this.loadLookups();
+    const row = this.directory.find(mrNo);
+    const hospitalId = this.auth.session()?.doctor?.hospitalId ?? '';
+    if (!row?.inpatientId || !hospitalId) return;
+    this.inpatientApi
+      .detail({
+        inpat_id: row.inpatientId,
+        mobile: row.cipherMobile,
+        fname: row.cipherFirst,
+        lname: row.cipherLast,
+        country: 'IN',
+        hptl_id: hospitalId,
+        type: 'Existing',
+        is_doc: 1,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (detail) => this.applyDetail(detail),
+        error: (error: unknown) => this.errors.set([messageOf(error)]),
       });
+  }
+
+  private loadLookups(): void {
+    const hospitalId = this.auth.session()?.doctor?.hospitalId ?? '';
+    if (!hospitalId) return;
+    const empty = of([] as CatalogOption[]);
+    forkJoin({
+      surgeons: this.inpatientApi.surgeons(hospitalId).pipe(catchError(() => empty)),
+      specialities: this.inpatientApi.specialities(hospitalId).pipe(catchError(() => empty)),
+      anaesthetists: this.inpatientApi.anaesthetists(hospitalId).pipe(catchError(() => empty)),
+      anaesthesiaTypes: this.inpatientApi.anaesthesiaTypes().pipe(catchError(() => empty)),
+      sideEffects: this.inpatientApi.sideEffects().pipe(catchError(() => empty)),
+      wards: this.inpatientApi.wards(hospitalId).pipe(catchError(() => empty)),
+      fluids: this.inpatientApi.fluidTypes().pipe(catchError(() => empty)),
+      sessions: this.inpatientApi.intakeSessions().pipe(catchError(() => empty)),
+      reports: this.inpatientApi.reportTypes().pipe(catchError(() => empty)),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((lists) => {
+        this.surgeons.set(lists.surgeons);
+        this.specialities.set(lists.specialities);
+        this.anaesthetists.set(lists.anaesthetists);
+        this.anaesthesiaTypes.set(lists.anaesthesiaTypes);
+        this.sideEffects.set(lists.sideEffects);
+        this.wards.set(lists.wards);
+        this.fluidCatalog.set(lists.fluids);
+        this.sessions.set(lists.sessions);
+        this.reportTypes.set(lists.reports);
+        const detail = this.detail();
+        if (detail) this.onSpecialityId(detail.specialityId);
+      });
+  }
+
+  private applyDetail(detail: InpatientDetail): void {
+    this.detail.set(detail);
+    this.visits.set(detail.visits);
+    this.chargeLines.set(detail.charges);
+    this.notes.set(detail.notes);
+    this.fluidLines.set(detail.fluids);
+    this.medicines.set(
+      detail.medicines.map((item) => ({
+        id: item.name,
+        type: '',
+        flags: '',
+        name: item.name,
+        duration: null,
+        durationUnit: 'day(s)',
+        intake: item.intake,
+        min: null,
+        route: '',
+        session: item.intakeId,
+        morning: Number(item.morning) || null,
+        afternoon: Number(item.afternoon) || null,
+        evening: Number(item.evening) || null,
+        night: Number(item.night) || null,
+        note: '',
+      })),
+    );
+    this.form.patchValue({
+      speciality: detail.specialityId,
+      doctor: detail.doctorId,
+      ward: detail.wardId,
+      surgeon: detail.surgeonId,
+      anaesthetist: detail.anaesthetistId,
+      surgeryRequired: detail.surgeryRequired === 'Yes' ? 'Yes' : 'No',
+      surgery: detail.surgeryName,
+      surgeryDate: detail.surgeryDate,
+      surgeryTime: clockFrom(detail.surgeryTime),
     });
+    this.onWard(detail.wardId);
+    this.onSpecialityId(detail.specialityId);
+  }
+
+  private onSpecialityId(specialityId: string): void {
+    this.onSpeciality(specialityId);
   }
 
   patient(): ReturnType<ClinicalStore['patient']> {
@@ -200,126 +332,353 @@ export class InpatientPage {
   admission(): ReturnType<ClinicalStore['admission']> {
     return this.store.admission(this.mrNo());
   }
-  beds(): string[] {
-    return this.store.freeBeds(this.form.controls.ward.value, this.mrNo());
+  headerPatient(): ClinicalPatient | null {
+    const local = this.patient();
+    if (local) return local;
+    const detail = this.detail();
+    if (!detail) return null;
+    return {
+      mrNo: detail.mrNo,
+      photo: '',
+      salutation: detail.salutation,
+      firstName: detail.firstName,
+      middleName: detail.middleName,
+      lastName: detail.lastName,
+      dob: '',
+      age: Number(detail.age) || 0,
+      gender: detail.gender,
+      mobile: detail.mobile,
+      email: '',
+      aadhaar: '',
+      whatsapp: '',
+      passport: '',
+      emergency: [
+        { relation: '', name: '', number: '' },
+        { relation: '', name: '', number: '' },
+      ],
+      bloodGroup: '',
+      language: '',
+      donateBlood: false,
+      idProofName: '',
+      idProofData: '',
+      address1: detail.address1,
+      address2: detail.address2,
+      zipcode: detail.zipcode,
+      location: detail.location,
+      district: detail.city,
+      state: detail.state,
+      country: '',
+      referralChannel: '',
+      doctor: detail.doctorName,
+      speciality: this.specialities().find((item) => item.id === detail.specialityId)?.label ?? '',
+      occupation: '',
+      caretaker: '',
+      mlc: detail.mlc === 'Yes',
+      modeOfPayment: '',
+    };
+  }
+
+  onWard(wardId: string): void {
+    const hospitalId = this.auth.session()?.doctor?.hospitalId ?? '';
+    if (!hospitalId || !wardId) return;
+    this.inpatientApi
+      .beds(hospitalId, wardId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (rows) => this.bedOptions.set(rows),
+        error: (error: unknown) => this.errors.set([messageOf(error)]),
+      });
+  }
+
+  onSpecialityChange(event: CustomEvent<{ value?: string }>): void {
+    this.onSpeciality(String(event.detail?.value ?? ''));
+  }
+
+  onWardChange(event: CustomEvent<{ value?: string }>): void {
+    this.onWard(String(event.detail?.value ?? ''));
+  }
+
+  onDirection(event: CustomEvent<{ value?: string }>): void {
+    this.fluidDirection.set(String(event.detail?.value ?? 'input').toLowerCase());
+  }
+
+  onSpeciality(specialityId: string): void {
+    const hospitalId = this.auth.session()?.doctor?.hospitalId ?? '';
+    const name = this.specialities().find((item) => item.id === specialityId)?.label ?? '';
+    if (!hospitalId || !name) return;
+    this.inpatientApi
+      .doctors(hospitalId, name)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (rows) => this.doctors.set(rows),
+        error: (error: unknown) => this.errors.set([messageOf(error)]),
+      });
+  }
+
+  searchVisitDoctors(): void {
+    const hospitalId = this.auth.session()?.doctor?.hospitalId ?? '';
+    const name = this.form.controls.visitQuery.value.trim();
+    if (!hospitalId || name.length < 2) return;
+    this.inpatientApi
+      .searchDoctors(hospitalId, name)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (rows) => this.doctorHits.set(rows),
+        error: (error: unknown) => this.errors.set([messageOf(error)]),
+      });
+  }
+
+  chooseVisitDoctor(doctor: CatalogOption): void {
+    this.selectedVisitDoctor.set(doctor);
+    this.form.controls.visitDoctor.setValue(doctor.id);
+    this.form.controls.visitQuery.setValue(doctor.label);
+    this.doctorHits.set([]);
+  }
+
+  searchMedicines(): void {
+    const doctorId = this.auth.session()?.doctor?.userId ?? '';
+    const name = this.form.controls.medicineName.value.trim();
+    if (!doctorId || name.length < 2) return;
+    this.inpatientApi
+      .searchMedicines(doctorId, name, '55')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (rows) => this.medicineHits.set(rows),
+        error: (error: unknown) => this.errors.set([messageOf(error)]),
+      });
+  }
+
+  chooseMedicine(medicine: CatalogOption): void {
+    this.selectedMedicine.set(medicine);
+    this.form.controls.medicineName.setValue(medicine.label);
+    this.medicineHits.set([]);
+  }
+
+  searchCharges(): void {
+    const hospitalId = this.auth.session()?.doctor?.hospitalId ?? '';
+    const name = this.form.controls.chargeQuery.value.trim();
+    if (!hospitalId || !name) return;
+    this.inpatientApi
+      .charges(hospitalId, this.form.controls.ward.value, name)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (rows) => this.charges.set(rows),
+        error: (error: unknown) => this.errors.set([messageOf(error)]),
+      });
   }
 
   addMedicine(): void {
+    const detail = this.detail();
+    const medicine = this.selectedMedicine();
     const value = this.form.getRawValue();
-    if (!value.medicineName.trim()) return;
-    const item: MedicineRow = {
-      id: crypto.randomUUID(),
-      type: 'Tablet',
-      flags: '',
-      name: value.medicineName,
-      duration: null,
-      durationUnit: 'day(s)',
-      intake: value.intake,
-      min: null,
-      route: 'Oral',
-      session: value.session,
-      morning: value.morning ? Number(value.morning) : null,
-      afternoon: null,
-      evening: value.evening ? Number(value.evening) : null,
-      night: value.night ? Number(value.night) : null,
-      note: '',
-    };
-    this.medicines.update((items) => [item, ...items]);
-    this.form.patchValue({ medicineName: '' });
+    if (!detail || !medicine) {
+      this.errors.set(['Search and choose a hospital medicine first.']);
+      return;
+    }
+    this.post(
+      'inpat/siom',
+      {
+        inpatient_id: detail.inpatientId,
+        created_by: this.doctorName(),
+        medicines: [
+          {
+            product_name: medicine.label,
+            product_id: medicine.id,
+            morning: value.morning || '0',
+            afternoon: value.afternoon || '0',
+            evening: value.evening || '0',
+            night: value.night || '0',
+            intake: Number(value.session) || 0,
+            time_duration: value.intake,
+          },
+        ],
+        country: 'IN',
+      },
+      'Medicine saved.',
+    );
   }
 
   addVisit(): void {
-    const admission = this.current();
-    if (!admission) return;
+    const detail = this.detail();
     const value = this.form.getRawValue();
-    admission.visits.unshift({
-      id: crypto.randomUUID(),
-      doctor: value.visitDoctor,
-      date: formatDisplayDate(new Date().toISOString()),
-      time: clockLabel(value.startTime),
-      billable: value.billable,
-      observations: value.observations,
-    });
-    this.notice.set('Doctor visit added.');
-    this.form.patchValue({ observations: '' });
+    if (!detail || !value.visitDoctor) {
+      this.errors.set(['Search and choose the visiting doctor.']);
+      return;
+    }
+    this.post(
+      'inpat/sdv',
+      {
+        inpatient_id: detail.inpatientId,
+        doc_reg_id: value.visitDoctor,
+        is_consultant: '0',
+        is_billable: value.billable ? '1' : '0',
+        remarks: value.observations,
+        created_by: this.doctorName(),
+        hosp_clinic_id: this.hospitalId(),
+      },
+      'Doctor visit saved.',
+    );
+  }
+
+  removeVisit(visit: VisitLine): void {
+    const detail = this.detail();
+    if (!detail) return;
+    this.post(
+      'inpat/ddv',
+      { inpatient_id: detail.inpatientId, doc_reg_id: visit.doctorId, date: visit.date, time: visit.time },
+      'Doctor visit removed.',
+    );
   }
 
   addService(): void {
-    const admission = this.current();
-    if (!admission) return;
+    const detail = this.detail();
     const value = this.form.getRawValue();
+    if (!detail || !value.charge) {
+      this.errors.set(['Find a charge type before saving the service.']);
+      return;
+    }
     if (value.to && value.from && value.to < value.from) {
       this.errors.set(['End date cannot be before the start date.']);
       return;
     }
-    admission.services.unshift({
-      id: crypto.randomUUID(),
-      charge: value.charge,
-      createdAt: new Date().toISOString(),
-      start: `${value.from} ${clockLabel(value.startTime)}`,
-      end: `${value.to} ${clockLabel(value.endTime)}`,
-      quantity: 1,
-    });
-    this.notice.set('Service added. Charges are ready for billing.');
+    this.post(
+      'inpat/sost',
+      {
+        inpatient_id: detail.inpatientId,
+        country: 'IN',
+        created_by: 'doctor',
+        bill_charge_id: value.charge,
+        start_time: clock24(value.startTime),
+        end_time: clock24(value.endTime),
+        quantity: 1,
+        from_date: value.from,
+        to_date: value.to,
+      },
+      'Service saved.',
+    );
   }
 
   addGlucose(): void {
-    const admission = this.current();
-    if (!admission || !this.form.controls.fasting.value) return;
-    admission.glucose.unshift({
-      id: crypto.randomUUID(),
-      type: this.form.controls.glucoseType.value,
-      fasting: Number(this.form.controls.fasting.value),
-      at: new Date().toISOString(),
-    });
-    this.notice.set('Blood glucose saved.');
+    const detail = this.detail();
+    const value = this.form.getRawValue();
+    if (!detail || !value.fasting) return;
+    const now = new Date();
+    this.post(
+      'lifestyle/sgr',
+      {
+        client_reg_id: detail.clientRegId,
+        created_date: now.toISOString().slice(0, 10),
+        created_time: clock24({
+          hour: String(now.getHours() % 12 || 12).padStart(2, '0'),
+          minute: String(now.getMinutes()).padStart(2, '0'),
+          period: now.getHours() >= 12 ? 'PM' : 'AM',
+        }),
+        session: value.glucoseType,
+        relation_id: this.directory.find(this.mrNo())?.relationId || '1',
+        random: '',
+        life_style_id: detail.lifeStyleId,
+        country: 'IN',
+        inpatient_id: detail.inpatientId,
+        created_by: this.doctorName(),
+        quantity: '1',
+        fasting: value.fasting,
+      },
+      'Blood glucose saved.',
+    );
   }
 
   addFluid(): void {
-    const admission = this.current();
-    const amount = Number(this.form.controls.amount.value);
-    if (!admission || amount < 0 || Number.isNaN(amount)) {
-      this.errors.set(['Fluid amount must be a whole number, 0 or more.']);
+    const detail = this.detail();
+    const value = this.form.getRawValue();
+    const amount = Number(value.amount);
+    if (!detail || amount < 0 || Number.isNaN(amount) || !value.fluidType) {
+      this.errors.set(['Choose a fluid type and enter an amount of 0 or more.']);
       return;
     }
-    admission.fluids.unshift({
-      id: crypto.randomUUID(),
-      time: clockLabel(this.form.controls.fluidTime.value),
-      direction: this.form.controls.direction.value,
-      fluidType: this.form.controls.fluidType.value,
-      fluid: this.form.controls.fluid.value,
-      amount,
-    });
-    this.notice.set('Fluid entry saved.');
+    this.post(
+      'inpat/siio',
+      {
+        inpatient_id: detail.inpatientId,
+        time: clock24(value.fluidTime),
+        fluid: value.fluid || this.fluidChoices().find((item) => item.id === value.fluidType)?.label || value.fluidType,
+        fluid_type: value.fluidType,
+        input_output: value.direction.toLowerCase(),
+        volume: value.amount,
+        created_by: this.doctorName(),
+        country: 'IN',
+      },
+      'Fluid entry saved.',
+    );
   }
 
-  onFile(event: Event): void {
+  saveVitals(): void {
+    const detail = this.detail();
+    const person = this.headerPatient();
+    if (!detail || !person) return;
+    const value = this.form.getRawValue();
+    const vitals = readVitals(value.vitals, person.age, person.gender);
+    const now = new Date();
+    this.post(
+      'lifestyle/svt',
+      {
+        client_reg_id: detail.clientRegId,
+        relation_id: this.directory.find(this.mrNo())?.relationId || '1',
+        height: vitals.height ?? '',
+        height_measure: vitals.heightUnit,
+        weight: vitals.weight ?? '',
+        weight_measure: vitals.weightUnit,
+        bmi: vitals.bmi ?? 0,
+        bmr: vitals.bmr ?? 0,
+        temparature: vitals.tempF === null ? '' : `${vitals.tempF} F`,
+        blood_pressure:
+          vitals.systolic !== null && vitals.diastolic !== null ? `${vitals.systolic} / ${vitals.diastolic}` : '',
+        rstxt: value.rs,
+        rrtxt: vitals.rr ?? '',
+        spo2: vitals.spo2 ?? '',
+        cns_txt: value.cns,
+        abd_txt: value.abd,
+        pr_txt: vitals.pr ?? '',
+        cvs: value.cvs,
+        cbg_txt: vitals.cbg ?? '',
+        date: now.toISOString().slice(0, 10),
+        time: clock24({
+          hour: String(now.getHours() % 12 || 12).padStart(2, '0'),
+          minute: String(now.getMinutes()).padStart(2, '0'),
+          period: now.getHours() >= 12 ? 'PM' : 'AM',
+        }),
+        country: 'IN',
+      },
+      'Vitals saved.',
+    );
+  }
+
+  async onFile(event: Event): Promise<void> {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
     this.fileName = file.name;
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.fileData = String(reader.result ?? '');
-    };
-    reader.readAsDataURL(file);
+    const encoded = await fileToPayload(file);
+    this.fileData = encoded.preview || `data:${file.type || 'application/octet-stream'};base64,${encoded.base64}`;
   }
 
   saveDocument(): void {
+    const detail = this.detail();
     const value = this.form.getRawValue();
-    const result = this.store.addDocument(this.mrNo(), {
-      id: crypto.randomUUID(),
-      reportType: value.reportType,
-      reportName: value.reportName,
-      disease: value.disease,
-      documentDate: value.documentDate,
-      fileName: this.fileName,
-      dataUrl: this.fileData,
-    });
-    if ('errors' in result) this.errors.set(result.errors);
-    else {
-      this.documents.set(this.store.admission(this.mrNo())?.documents ?? []);
-      this.notice.set('Report uploaded.');
+    if (!detail || !this.fileData || !value.reportType) {
+      this.errors.set(['Choose a report type and a file.']);
+      return;
     }
+    this.post(
+      'gen/cudoc',
+      {
+        document_date: value.documentDate,
+        country: 'IN',
+        document_type: Number(value.reportType),
+        disease: value.disease,
+        report_name: value.reportName,
+        document: this.fileData,
+      },
+      'Report uploaded.',
+    );
   }
 
   consent(): void {
@@ -338,10 +697,37 @@ export class InpatientPage {
   }
 
   update(): void {
+    const detail = this.detail();
+    const value = this.form.getRawValue();
+    if (!detail) {
+      this.errors.set(['The hospital chart is not loaded.']);
+      return;
+    }
+    const bed = this.bedOptions().find((item) => item.id === value.bed)?.extra || detail.bed;
+    this.post(
+      'inpat/updaadm',
+      admissionUpdate({
+        detail,
+        doctorId: this.doctorId(),
+        doctorName: this.doctorName(),
+        hospitalId: this.hospitalId(),
+        specialityId: value.speciality,
+        wardId: value.ward,
+        bedNo: bed,
+        surgeryRequired: value.surgeryRequired,
+        surgeryName: value.surgery,
+        surgeryDate: value.surgeryDate,
+        surgeryTime: clock24(value.surgeryTime),
+        surgeonId: value.surgeon,
+        anaesthetistId: value.anaesthetist,
+        dischargeTime: value.dischargeDate ? clock24(value.dischargeTime) : '',
+        dischargeReason: value.dischargeReason,
+      }),
+      'In-patient record updated.',
+    );
     const admission = this.current();
     const patient = this.patient();
     if (!admission || !patient) return;
-    const value = this.form.getRawValue();
     const next: AdmissionRecord = {
       ...admission,
       speciality: value.speciality,
@@ -379,7 +765,6 @@ export class InpatientPage {
     };
     const result = this.store.updateAdmission(next);
     if ('errors' in result) this.errors.set(result.errors);
-    else this.notice.set('In-patient record updated.');
   }
 
   discharge(): void {
@@ -401,8 +786,38 @@ export class InpatientPage {
   private current(): AdmissionRecord | null {
     return this.store.admission(this.mrNo());
   }
+
+  private post(path: string, body: Record<string, unknown>, done: string): void {
+    this.inpatientApi
+      .save(path, body)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (message) => {
+          this.errors.set([]);
+          this.notice.set(message || done);
+        },
+        error: (error: unknown) => this.errors.set([error instanceof Error ? error.message : messageOf(error)]),
+      });
+  }
+
+  private doctorId(): string {
+    return this.auth.session()?.doctor?.userId ?? '';
+  }
+
+  private doctorName(): string {
+    return this.auth.session()?.user.fullName ?? '';
+  }
+
+  private hospitalId(): string {
+    return this.auth.session()?.doctor?.hospitalId ?? '';
+  }
 }
 
-function clockLabel(time: ClockTime): string {
-  return `${time.hour}:${time.minute} ${time.period}`;
+function clockFrom(value: string): ClockTime {
+  const match = /^(\d{2}):(\d{2})/.exec(value);
+  if (!match) return emptyTime();
+  const hour24 = Number(match[1]);
+  const period = hour24 >= 12 ? 'PM' : 'AM';
+  const hour = hour24 % 12 || 12;
+  return { hour: String(hour).padStart(2, '0'), minute: match[2], period };
 }

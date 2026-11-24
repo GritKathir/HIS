@@ -5,20 +5,16 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  @if (admission(); as stay) {
+  @if (visible()) {
   <form class="his-page clinical-page" [formGroup]="form">
-    <app-patient-header [patient]="patient()" />
+    <app-patient-header [patient]="headerPatient()" />
+    <p>Mobile {{ headerPatient()?.mobile }} · MLC {{ headerPatient()?.mlc ? 'Yes' : 'No' }}</p>
     <p>
-      Mobile {{ patient()?.mobile }} · Emergency {{ patient()?.caretaker || 'Not recorded' }} · MLC {{ patient()?.mlc ?
-      'Yes' : 'No' }}
+      Ward / bed {{ detail()?.wardName || admission()?.ward }} / {{ detail()?.bed || admission()?.bed }} · DOA {{
+      format(detail()?.admissionDate || admission()?.admittedAt || '') }}
     </p>
-    <p>
-      Ward / bed {{ stay.ward }} / {{ stay.bed }} · DOA {{ format(stay.admittedAt) }} · Payment {{
-      patient()?.modeOfPayment }}
-    </p>
-    <p>Complaints {{ stay.chiefComplaints }}</p>
-    @if (stay.consentAt) {
-    <p>Consent recorded {{ format(stay.consentAt) }}</p>
+    @if (admission()?.consentAt; as consentAt) {
+    <p>Consent recorded {{ format(consentAt) }}</p>
     } @if (notice()) {
     <p class="his-note">{{ notice() }}</p>
     } @if (errors().length) {
@@ -42,25 +38,25 @@
       <ion-accordion value="team">
         <ion-item slot="header"><ion-label>Care team and bed</ion-label></ion-item>
         <div slot="content" class="clinical-page">
-          <ion-select label="Speciality" interface="popover" formControlName="speciality"
-            >@for (item of specialities; track item) {
-            <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
+          <ion-select
+            label="Speciality"
+            interface="popover"
+            formControlName="speciality"
+            (ionChange)="onSpecialityChange($event)"
+            >@for (item of specialities(); track item.id) {
+            <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }</ion-select
           >
           <ion-select label="Doctor" interface="popover" formControlName="doctor"
-            >@for (item of doctors; track item) {
-            <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
+            >@for (item of doctors(); track item.id) {
+            <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }</ion-select
           >
-          <ion-select label="Consultant" interface="popover" formControlName="consultant"
-            >@for (item of doctors; track item) {
-            <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
-          >
-          <ion-select label="Ward" interface="popover" formControlName="ward"
-            >@for (item of wards; track item) {
-            <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
+          <ion-select label="Ward" interface="popover" formControlName="ward" (ionChange)="onWardChange($event)"
+            >@for (item of wards(); track item.id) {
+            <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }</ion-select
           >
           <ion-select label="Bed number" interface="popover" formControlName="bed"
-            >@for (item of beds(); track item) {
-            <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
+            >@for (item of bedOptions(); track item.id) {
+            <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }</ion-select
           >
         </div>
       </ion-accordion>
@@ -82,8 +78,8 @@
           ></ion-input>
           <app-clock-field label="Surgery time" formControlName="surgeryTime"></app-clock-field>
           <ion-select label="Surgeon" interface="popover" formControlName="surgeon"
-            >@for (item of doctors; track item) {
-            <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
+            >@for (item of surgeons(); track item.id) {
+            <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }</ion-select
           >
           <ion-textarea
             label="Surgery procedure"
@@ -93,12 +89,12 @@
             autoGrow="true"
           ></ion-textarea>
           <ion-select label="Anaesthetist" interface="popover" formControlName="anaesthetist"
-            >@for (item of doctors; track item) {
-            <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
+            >@for (item of anaesthetists(); track item.id) {
+            <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }</ion-select
           >
           <ion-select label="Anaesthesia type" interface="popover" formControlName="anaesthesiaType"
-            >@for (item of anaesthesiaTypes; track item) {
-            <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
+            >@for (item of anaesthesiaTypes(); track item.id) {
+            <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }</ion-select
           >
           <ion-textarea
             label="Procedure"
@@ -115,8 +111,8 @@
             autoGrow="true"
           ></ion-textarea>
           <ion-select label="Side effects" interface="popover" formControlName="sideEffects"
-            >@for (item of sideEffects; track item) {
-            <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
+            >@for (item of sideEffects(); track item.id) {
+            <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }</ion-select
           >
           }
         </div>
@@ -130,19 +126,30 @@
             labelPlacement="stacked"
             fill="outline"
           ></ion-input>
-          <ion-select label="Intake" interface="popover" formControlName="intake"
+          <ion-button type="button" fill="outline" (click)="searchMedicines()">Find medicine</ion-button>
+          @for (item of medicineHits(); track item.id) {
+          <button type="button" (click)="chooseMedicine(item)">{{ item.label }}</button>
+          }
+          <ion-select label="Time" interface="popover" formControlName="intake"
             >@for (item of intakes; track item) {
             <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
           >
           <ion-select label="Intake session" interface="popover" formControlName="session"
-            >@for (item of sessions; track item) {
-            <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
+            >@for (item of sessions(); track item.id) {
+            <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }</ion-select
           >
           <div class="dose-row">
             <ion-input
               label="Morning"
               type="number"
               formControlName="morning"
+              labelPlacement="stacked"
+              fill="outline"
+            ></ion-input>
+            <ion-input
+              label="Afternoon"
+              type="number"
+              formControlName="afternoon"
               labelPlacement="stacked"
               fill="outline"
             ></ion-input>
@@ -205,6 +212,26 @@
           ></ion-input>
           }
           <app-pain-scale formControlName="pain"></app-pain-scale>
+          <ion-input
+            label="Respiratory system"
+            formControlName="rs"
+            labelPlacement="stacked"
+            fill="outline"
+          ></ion-input>
+          <ion-input
+            label="Central nervous system"
+            formControlName="cns"
+            labelPlacement="stacked"
+            fill="outline"
+          ></ion-input>
+          <ion-input label="Abdomen" formControlName="abd" labelPlacement="stacked" fill="outline"></ion-input>
+          <ion-input
+            label="Cardiovascular system"
+            formControlName="cvs"
+            labelPlacement="stacked"
+            fill="outline"
+          ></ion-input>
+          <ion-button type="button" (click)="saveVitals()">Save vitals</ion-button>
         </div>
       </ion-accordion>
       <ion-accordion value="log">
@@ -212,10 +239,14 @@
         <div slot="content" class="clinical-page">
           <ion-input
             label="Doctor name"
-            formControlName="visitDoctor"
+            formControlName="visitQuery"
             labelPlacement="stacked"
             fill="outline"
           ></ion-input>
+          <ion-button type="button" fill="outline" (click)="searchVisitDoctors()">Find doctor</ion-button>
+          @for (item of doctorHits(); track item.id) {
+          <button type="button" (click)="chooseVisitDoctor(item)">{{ item.label }}</button>
+          }
           <ion-checkbox formControlName="billable">Billable</ion-checkbox>
           <ion-textarea
             label="Observations"
@@ -225,15 +256,23 @@
             autoGrow="true"
           ></ion-textarea>
           <ion-button type="button" (click)="addVisit()">Add visit</ion-button>
-          @for (item of stay.visits; track item.id) {
+          @for (item of visits(); track item.doctorId + item.date + item.time) {
           <p>
-            {{ item.doctor }} · {{ item.date }} · {{ item.billable ? 'Billable' : 'Not billable' }} · {{
-            item.observations }}
+            {{ item.name }} · {{ item.date }} {{ item.time }} · {{ item.billable ? 'Billable' : 'Not billable' }} · {{
+            item.remarks }}
+            <ion-button type="button" fill="clear" (click)="removeVisit(item)">Remove</ion-button>
           </p>
           }
+          <ion-input
+            label="Charge name"
+            formControlName="chargeQuery"
+            labelPlacement="stacked"
+            fill="outline"
+          ></ion-input>
+          <ion-button type="button" fill="outline" (click)="searchCharges()">Find charge</ion-button>
           <ion-select label="Charge type" interface="popover" formControlName="charge"
-            >@for (item of charges; track item) {
-            <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
+            >@for (item of charges(); track item.id) {
+            <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }</ion-select
           >
           <ion-input
             label="From"
@@ -247,8 +286,11 @@
           <app-clock-field label="End time" formControlName="endTime"></app-clock-field>
           <p class="clinical-readonly">Quantity 1</p>
           <ion-button type="button" (click)="addService()">Add service</ion-button>
-          <ion-select label="Glucose" interface="popover" formControlName="glucoseType"
-            >@for (item of glucoseTypes; track item) {
+          @for (item of chargeLines(); track item.id + item.date) {
+          <p>{{ item.label }} · {{ item.date }} · {{ item.start }}–{{ item.end }} · {{ item.quantity }}</p>
+          }
+          <ion-select label="Glucose session" interface="popover" formControlName="glucoseType"
+            >@for (item of glucoseSessions; track item) {
             <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
           >
           <ion-input
@@ -260,19 +302,19 @@
           ></ion-input>
           <ion-button type="button" (click)="addGlucose()">Add glucose</ion-button>
           <p class="clinical-label">Nursing notes are recorded by the nurse.</p>
-          @for (item of stay.nursingNotes; track item.id) {
+          @for (item of notes(); track item.id) {
           <p>{{ item.date }} · {{ item.name }} · {{ item.notes }}</p>
-          } @if (!stay.nursingNotes.length) {
+          } @if (!notes().length) {
           <p>No nursing notes yet.</p>
           }
           <app-clock-field label="Fluid time" formControlName="fluidTime"></app-clock-field>
-          <ion-select label="Type" interface="popover" formControlName="direction"
+          <ion-select label="Type" interface="popover" formControlName="direction" (ionChange)="onDirection($event)"
             ><ion-select-option value="Input">Input</ion-select-option
             ><ion-select-option value="Output">Output</ion-select-option></ion-select
           >
           <ion-select label="Fluid type" interface="popover" formControlName="fluidType"
-            >@for (item of fluidTypes; track item) {
-            <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
+            >@for (item of fluidChoices(); track item.id) {
+            <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }</ion-select
           >
           <ion-input label="Fluid" formControlName="fluid" labelPlacement="stacked" fill="outline"></ion-input>
           <ion-input
@@ -283,10 +325,16 @@
             fill="outline"
           ></ion-input>
           <ion-button type="button" (click)="addFluid()">Save fluid</ion-button>
+          @for (item of fluidLines(); track item.date + item.time + item.fluid) {
+          <p>
+            {{ item.date }} {{ item.time }} · {{ item.direction }} · {{ item.fluidTypeLabel || item.fluid }} · {{
+            item.volume }} ml
+          </p>
+          }
           <h2>Investigation results</h2>
           <ion-select label="Report type" interface="popover" formControlName="reportType"
-            >@for (item of reportTypes; track item) {
-            <ion-select-option [value]="item">{{ item }}</ion-select-option> }</ion-select
+            >@for (item of reportTypes(); track item.id) {
+            <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option> }</ion-select
           >
           <ion-input
             label="Report name"

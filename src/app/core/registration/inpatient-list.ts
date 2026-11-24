@@ -18,13 +18,37 @@ export interface HospitalInpatient {
   ipNo: string;
   speciality: string;
   ward: string;
+  wardId: string;
   bed: string;
   doctor: string;
   floor: string;
   admittedAt: string;
+  inpatientId: string;
+  clientRegId: string;
+  relationId: string;
+  appId: string;
+  cipherFirst: string;
+  cipherMiddle: string;
+  cipherLast: string;
+  cipherMobile: string;
+}
+
+export interface InpatientBoard {
+  floors: string[];
+  patients: HospitalInpatient[];
 }
 
 const LIST_KEYS = ['inpat_list', 'inpatients', 'patient_list', 'pat_details', 'pat_list', 'patients', 'data'];
+
+export function inpatientBoard(payload: unknown): InpatientBoard {
+  const floors =
+    payload && typeof payload === 'object' && Array.isArray((payload as { floors?: unknown }).floors)
+      ? (payload as { floors: unknown[] }).floors
+          .map((item) => (typeof item === 'string' ? item.trim() : ''))
+          .filter(Boolean)
+      : [];
+  return { floors, patients: inpatientsFromPayload(payload) };
+}
 
 export function inpatientsFromPayload(payload: unknown): HospitalInpatient[] {
   return patientRows(payload)
@@ -63,18 +87,33 @@ function toInpatient(row: Record<string, unknown>): HospitalInpatient {
   const last = field(row, ['last_name', 'lname']);
   const joined = [first, middle, last].filter(Boolean).join(' ');
   return {
-    mrNo: field(row, ['pat_id', 'mr_no', 'mrn', 'mrno', 'patient_id', 'uhid']),
+    mrNo: field(row, ['patient_id', 'pat_id', 'mr_no', 'mrn', 'mrno', 'uhid']),
     name: joined || field(row, ['pat_name', 'patient_name', 'name', 'client_name']),
     age: field(row, ['age']),
     gender: field(row, ['gender', 'sex']),
-    ipNo: field(row, ['ip_no', 'ipno', 'inpat_no']),
+    ipNo: field(row, ['hosp_inp_id', 'ip_no', 'ipno', 'inpat_no']),
     speciality: field(row, ['speciality', 'spec_name', 'spl_name', 'specialization']),
-    ward: field(row, ['ward', 'ward_desc', 'ward_name']),
-    bed: field(row, ['bed', 'bed_no', 'bed_desc']),
-    doctor: field(row, ['doctor', 'doc_name', 'doctor_name']),
+    ward: field(row, ['ward_name', 'ward', 'ward_desc']),
+    wardId: raw(row, 'ward_id'),
+    bed: field(row, ['bed_no', 'bed', 'bed_desc']),
+    doctor: field(row, ['doc_name', 'doctor', 'doctor_name']),
     floor: field(row, ['floor', 'floor_desc', 'floor_name']),
-    admittedAt: field(row, ['admitted_at', 'doa', 'adm_date', 'admission_date', 'admit_date']),
+    admittedAt: field(row, ['admission_date', 'admitted_at', 'doa', 'adm_date', 'admit_date']),
+    inpatientId: raw(row, 'inpatient_id'),
+    clientRegId: raw(row, 'client_reg_id'),
+    relationId: raw(row, 'relation_id'),
+    appId: raw(row, 'doc_app_id') || raw(row, 'app_id'),
+    cipherFirst: raw(row, 'first_name'),
+    cipherMiddle: raw(row, 'middle_name'),
+    cipherLast: raw(row, 'last_name'),
+    cipherMobile: raw(row, 'mobile'),
   };
+}
+
+function raw(row: Record<string, unknown>, key: string): string {
+  const value = row[key];
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return typeof value === 'string' ? value.trim() : '';
 }
 
 function field(row: Record<string, unknown>, keys: string[]): string {
