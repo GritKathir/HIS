@@ -51,6 +51,7 @@ import { formatDisplayDate } from '../../clinical.rules';
     <ion-content>
       <div class="his-page clinical-page">
         <h1>Patient Details</h1>
+        <ion-button routerLink="/tabs/patients/register">Register patient</ion-button>
         <ion-select
           label="Patient type"
           interface="popover"

@@ -6,9 +6,9 @@ describe('safeReturnUrl', () => {
   });
 
   it('rejects external and sign-in loops', () => {
-    expect(safeReturnUrl('https://example.com')).toBe('/tabs/patients');
-    expect(safeReturnUrl('//example.com')).toBe('/tabs/patients');
-    expect(safeReturnUrl('/login')).toBe('/tabs/patients');
-    expect(safeReturnUrl(null)).toBe('/tabs/patients');
+    expect(safeReturnUrl('https://example.com')).toBe('/tabs/appointments');
+    expect(safeReturnUrl('//example.com')).toBe('/tabs/appointments');
+    expect(safeReturnUrl('/login')).toBe('/tabs/appointments');
+    expect(safeReturnUrl(null)).toBe('/tabs/appointments');
   });
 });

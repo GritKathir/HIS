@@ -1,15 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonHeader, IonSearchbar, IonTitle, IonToolbar } from '@ionic/angular';
+import { IonContent, IonHeader, IonSearchbar, IonTitle, IonToolbar } from '@ionic/angular';
 
-import { PressDirective } from '../../../../motion/press.directive';
 import { addressLine, fullName } from '../../clinical.model';
 import { ClinicalStore } from '../../clinical.store';
 
 @Component({
   selector: 'app-patients',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonButton, PressDirective],
+  imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar],
   template: `
     <ion-header>
       <ion-toolbar>
@@ -20,8 +19,7 @@ import { ClinicalStore } from '../../clinical.store';
       <div class="his-page clinical-page">
         <p class="his-kicker">Doctor module</p>
         <h1>Patient list</h1>
-        <p class="his-lede">Register a new patient, then assess, prescribe, or admit.</p>
-        <ion-button appPress routerLink="/tabs/patients/register">Register patient</ion-button>
+        <p class="his-lede">Open a chart to assess, prescribe, or admit.</p>
         <ion-searchbar
           [value]="query()"
           (ionInput)="query.set($event.detail.value ?? '')"

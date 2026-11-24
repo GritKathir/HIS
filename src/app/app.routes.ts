@@ -84,7 +84,7 @@ export const routes: Routes = [
       },
       {
         path: '',
-        redirectTo: 'patients',
+        redirectTo: 'appointments',
         pathMatch: 'full',
       },
     ],
@@ -92,10 +92,10 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'tabs/patients',
+    redirectTo: 'tabs/appointments',
   },
   {
     path: '**',
-    redirectTo: 'tabs/patients',
+    redirectTo: 'tabs/appointments',
   },
 ];

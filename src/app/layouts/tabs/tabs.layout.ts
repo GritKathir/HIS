@@ -19,13 +19,6 @@ interface RailLink {
 
 const LINKS: readonly RailLink[] = [
   {
-    href: '/tabs/patients',
-    label: 'Patients',
-    hint: 'Register, assess, prescribe',
-    icon: 'people-outline',
-    group: 'Clinical',
-  },
-  {
     href: '/tabs/appointments',
     label: 'Appointments',
     hint: 'Book and open a visit',
