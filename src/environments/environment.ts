@@ -9,6 +9,10 @@ export const environment = {
   loginUrl: 'http://192.168.10.7:8080/GritRestfulStaging/usercontroller/provlogn',
   voiceRxUrl: 'http://192.168.10.3:8449',
   voiceClinicalUrl: 'http://192.168.10.3:8999',
+  pipecatDictationConnectUrl: 'http://192.168.10.3:8999/api/offer',
+  pipecatConversationInpatientUrl: 'http://192.168.10.3:8999/api/offer',
+  pipecatPrescriptionConnectUrl: 'http://192.168.10.3:8449/api/offer',
+  pipecatDiagnosticConnectUrl: 'http://192.168.10.3:8449/api/offer',
   apiTimeoutMs: 15000,
   useMockApi: true,
 } satisfies AppEnvironment;

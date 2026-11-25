@@ -61,6 +61,23 @@ export function voiceNeedsPharmacy(mode: VoiceMode): boolean {
   return mode !== 'diagnostic';
 }
 
+export function pipecatConnectUrl(mode: VoiceMode): string {
+  if (mode === 'prescription') {
+    return environment.pipecatPrescriptionConnectUrl;
+  }
+  if (mode === 'diagnostic') {
+    return environment.pipecatDiagnosticConnectUrl;
+  }
+  if (mode === 'conversation') {
+    return environment.pipecatConversationInpatientUrl;
+  }
+  return environment.pipecatDictationConnectUrl;
+}
+
+export function pipecatSampleRate(mode: VoiceMode): number {
+  return mode === 'diagnostic' ? 48000 : 16000;
+}
+
 export function voiceText(body: unknown): string {
   const value = unwrap(body);
   if (typeof value === 'string') {

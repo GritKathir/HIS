@@ -7,6 +7,10 @@ export interface AppEnvironment {
   loginUrl: string;
   voiceRxUrl: string;
   voiceClinicalUrl: string;
+  pipecatDictationConnectUrl: string;
+  pipecatConversationInpatientUrl: string;
+  pipecatPrescriptionConnectUrl: string;
+  pipecatDiagnosticConnectUrl: string;
   apiTimeoutMs: number;
   useMockApi: boolean;
 }

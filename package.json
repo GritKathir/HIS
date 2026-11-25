@@ -39,6 +39,8 @@
     "@fontsource-variable/fraunces": "5.3.0",
     "@fontsource-variable/source-sans-3": "5.3.1",
     "@ionic/angular": "9.0.13",
+    "@pipecat-ai/client-js": "^1.17.0",
+    "@pipecat-ai/small-webrtc-transport": "^1.11.3",
     "@rive-app/canvas": "2.54.0",
     "crypto-js": "^4.2.0",
     "gsap": "3.15.1",

@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, output, signal } from '@angular/core';
 import { IonButton, IonSelect, IonSelectOption } from '@ionic/angular';
 
-import { toApiException } from '../../../core/models/api-error.model';
+import { AuthService } from '../../../core/services/auth.service';
 
-import { InpatientVoiceApi, type VoiceTranscript } from './inpatient-voice.service';
-import { VOICE_LANGUAGES, type VoiceMode } from './voice-request';
-import { startWavCapture, type WavCapture } from './wav-capture';
+import type { VoiceTranscript } from './inpatient-voice.service';
+import { PipecatDictationPipelineService } from './pipecat-dictation-pipeline.service';
+import { VOICE_LANGUAGES, pipecatConnectUrl, pipecatSampleRate, voiceText, type VoiceMode } from './voice-request';
 
 @Component({
   selector: 'app-inpatient-voice',
@@ -17,12 +17,14 @@ import { startWavCapture, type WavCapture } from './wav-capture';
         <p class="his-kicker">Voice</p>
         <h2>Speak into the chart</h2>
         <p class="voice-copy">
-          Record, then stop. The clip is sent as audio and the transcript is written into the matching section.
+          The microphone stays on a live session. Speech is transcribed once, when you stop.
         </p>
       </div>
       <div class="segment" role="group" aria-label="Voice task">
         @for (item of modes; track item.id) {
-          <button type="button" [class.is-on]="mode() === item.id" (click)="mode.set(item.id)">{{ item.label }}</button>
+          <button type="button" [disabled]="recording() || busy()" [class.is-on]="mode() === item.id" (click)="mode.set(item.id)">
+            {{ item.label }}
+          </button>
         }
       </div>
       @if (mode() === 'conversation') {
@@ -30,6 +32,7 @@ import { startWavCapture, type WavCapture } from './wav-capture';
           label="Language"
           interface="popover"
           fill="outline"
+          [disabled]="recording() || busy()"
           [value]="language()"
           (ionChange)="language.set($event.detail.value)"
         >
@@ -46,7 +49,7 @@ import { startWavCapture, type WavCapture } from './wav-capture';
             {{ busy() ? 'Transcribing' : 'Record' }}
           </ion-button>
         } @else {
-          <ion-button type="button" color="danger" (click)="finish()">Stop and send</ion-button>
+          <ion-button type="button" color="danger" (click)="finish()">Stop and transcribe</ion-button>
         }
       </div>
       @if (status()) {
@@ -63,9 +66,9 @@ import { startWavCapture, type WavCapture } from './wav-capture';
 })
 export class InpatientVoiceComponent {
   readonly applied = output<VoiceTranscript>();
-  private readonly api = inject(InpatientVoiceApi);
+  private readonly pipeline = inject(PipecatDictationPipelineService);
+  private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
-  private capture: WavCapture | null = null;
   readonly modes: { id: VoiceMode; label: string }[] = [
     { id: 'prescription', label: 'Medicine' },
     { id: 'diagnostic', label: 'Diagnostic' },
@@ -73,7 +76,7 @@ export class InpatientVoiceComponent {
     { id: 'dictation', label: 'Dictation' },
   ];
   readonly languages = VOICE_LANGUAGES;
-  readonly mode = signal<VoiceMode>('prescription');
+  readonly mode = signal<VoiceMode>('dictation');
   readonly language = signal('en');
   readonly recording = signal(false);
   readonly busy = signal(false);
@@ -83,58 +86,73 @@ export class InpatientVoiceComponent {
 
   constructor() {
     this.destroyRef.onDestroy(() => {
-      const capture = this.capture;
-      this.capture = null;
-      if (capture) {
-        void capture.stop();
-      }
+      void this.pipeline.cancel();
     });
   }
 
   async record(): Promise<void> {
     this.error.set('');
     this.transcript.set('');
+    const mode = this.mode();
+    const doctor = this.auth.session()?.doctor;
+    const pharmaId = doctor?.pharmacyId || doctor?.diagnosisCentreId || '';
     try {
-      this.capture = await startWavCapture(this.sampleRate());
-      this.recording.set(true);
-      this.status.set('Listening. Speak, then stop to send the recording.');
-    } catch (error) {
-      this.error.set(error instanceof Error ? error.message : 'The microphone could not start.');
-    }
-  }
-
-  async finish(): Promise<void> {
-    const capture = this.capture;
-    this.capture = null;
-    this.recording.set(false);
-    if (!capture) {
-      return;
-    }
-    this.busy.set(true);
-    this.status.set('Sending the recording.');
-    try {
-      const audio = await capture.stop();
-      this.api.transcribe(this.mode(), audio, this.language()).subscribe({
-        next: (result) => {
-          this.busy.set(false);
-          this.transcript.set(result.text);
-          this.status.set('Transcript received.');
-          this.applied.emit(result);
+      await this.pipeline.start({
+        mode,
+        language: mode === 'conversation' ? this.language() : 'en',
+        samplingRate: pipecatSampleRate(mode),
+        connectUrl: pipecatConnectUrl(mode),
+        requestData: {
+          pharma_id: pharmaId,
+          task: 'transcribe',
+          voice_task: mode,
         },
-        error: (error: unknown) => {
-          this.busy.set(false);
-          this.status.set('');
-          this.error.set(toApiException(error).message);
+        callbacks: {
+          onTranscript: (text) => this.deliver(mode, text, text),
+          onConversationResult: (payload) => this.deliver(mode, voiceText(payload), payload),
+          onRecordingChange: (recording) => {
+            this.recording.set(recording);
+            if (recording) {
+              this.status.set('Listening. Stop when the note is finished.');
+            }
+          },
+          onLoadingChange: (loading) => {
+            this.busy.set(loading);
+            if (loading && !this.recording()) {
+              this.status.set('Opening the voice session.');
+            }
+            if (loading && this.recording()) {
+              this.status.set('Transcribing the whole recording.');
+            }
+          },
+          onError: (err) => {
+            this.error.set(err instanceof Error ? err.message : 'The voice session failed.');
+          },
         },
       });
     } catch (error) {
       this.busy.set(false);
-      this.status.set('');
-      this.error.set(error instanceof Error ? error.message : 'The recording could not be prepared.');
+      this.recording.set(false);
+      this.error.set(error instanceof Error ? error.message : 'The voice session could not start.');
     }
   }
 
-  private sampleRate(): number {
-    return this.mode() === 'diagnostic' ? 48000 : 16000;
+  async finish(): Promise<void> {
+    this.status.set('Transcribing the whole recording.');
+    await this.pipeline.stop();
+    if (!this.transcript() && !this.error()) {
+      this.status.set('The session ended without a transcript.');
+    }
+  }
+
+  private deliver(mode: VoiceMode, text: string, raw: unknown): void {
+    const transcript = text.trim();
+    if (!transcript) {
+      this.error.set('The voice service returned no transcript.');
+      return;
+    }
+    this.transcript.set(transcript);
+    this.status.set('Transcript received.');
+    this.applied.emit({ mode, text: transcript, raw });
   }
 }

@@ -1,4 +1,4 @@
-import { voiceCall, voiceText } from './voice-request';
+import { pipecatConnectUrl, voiceCall, voiceText } from './voice-request';
 
 describe('inpatient voice requests', () => {
   it('points each mode at the documented endpoint', () => {
@@ -16,6 +16,13 @@ describe('inpatient voice requests', () => {
     });
     expect(voiceCall('dictation', '27', 'ta').fields['language']).toBe('en');
     expect(voiceCall('dictation', '27', 'ta').url).toBe('http://192.168.10.3:8999/prescription/sequence');
+  });
+
+  it('uses the Pipecat offer URL for each voice task', () => {
+    expect(pipecatConnectUrl('dictation')).toBe('http://192.168.10.3:8999/api/offer');
+    expect(pipecatConnectUrl('conversation')).toBe('http://192.168.10.3:8999/api/offer');
+    expect(pipecatConnectUrl('prescription')).toBe('http://192.168.10.3:8449/api/offer');
+    expect(pipecatConnectUrl('diagnostic')).toBe('http://192.168.10.3:8449/api/offer');
   });
 
   it('reads a transcript from text or conversation JSON', () => {
