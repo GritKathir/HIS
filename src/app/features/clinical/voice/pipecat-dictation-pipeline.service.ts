@@ -3,8 +3,7 @@ import { PipecatClient, type TransportState } from '@pipecat-ai/client-js';
 import { SmallWebRTCTransport } from '@pipecat-ai/small-webrtc-transport';
 
 import { NetworkLog } from '../../../core/http/network-log';
-
-import { pipecatConnectUrl, type VoiceMode } from './voice-request';
+import { ipaddress } from '../../../core/ipaddress';
 
 export type PipecatDictationPipelineCallbacks = {
   onTranscript: (text: string) => void;
@@ -49,7 +48,6 @@ export class PipecatDictationPipelineService {
   }
 
   async start(opts: {
-    mode: VoiceMode;
     language: string;
     samplingRate?: number | string;
     callbacks: PipecatDictationPipelineCallbacks;
@@ -57,6 +55,7 @@ export class PipecatDictationPipelineService {
     requestData?: Record<string, unknown>;
     forceRestart?: boolean;
   }): Promise<void> {
+    const connectUrl = this.getConnectUrl(opts.connectUrl);
     if (
       PipecatDictationPipelineService.activePipeline &&
       PipecatDictationPipelineService.activePipeline !== this
@@ -72,7 +71,7 @@ export class PipecatDictationPipelineService {
     }
 
     this.language = opts.language || 'en';
-    this.samplingRate = opts.samplingRate ?? 16000;
+    this.samplingRate = opts.samplingRate ?? 48000;
     this.callbacks = opts.callbacks;
     const epoch = ++this.connectEpoch;
     this.botReady = false;
@@ -82,10 +81,6 @@ export class PipecatDictationPipelineService {
     PipecatDictationPipelineService.activePipeline = this;
     this.callbacks.onLoadingChange?.(true);
 
-    const connectUrl = opts.connectUrl || pipecatConnectUrl(opts.mode);
-    if (!connectUrl) {
-      throw new Error('Pipecat connect URL is not configured');
-    }
     const requestData = {
       language: this.language,
       sampling_rate: this.samplingRate,
@@ -117,7 +112,7 @@ export class PipecatDictationPipelineService {
           this.setRecording(false);
           this.callbacks?.onLoadingChange?.(false);
           if (unexpected) {
-            this.callbacks?.onError?.(new Error('Dictation connection lost before it was finalized'));
+            this.callbacks?.onError?.(new Error('Connection lost before it was finalized'));
           }
         },
         onError: (err: unknown) => {
@@ -335,6 +330,14 @@ export class PipecatDictationPipelineService {
       .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
       .replace(/([A-Za-z])(\d)/g, '$1 $2')
       .replace(/(\d)([A-Za-z])/g, '$1 $2');
+  }
+
+  private getConnectUrl(overrideUrl?: string): string {
+    const url = (overrideUrl && overrideUrl.toString()) || ipaddress.pipecatDictationConnectUrl?.toString() || '';
+    if (!url) {
+      throw new Error('Pipecat connect URL is not configured. Set ipaddress.pipecatDictationConnectUrl.');
+    }
+    return url;
   }
 
   private async cleanupClient(): Promise<void> {

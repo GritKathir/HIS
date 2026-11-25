@@ -1,4 +1,5 @@
 import { environment } from '../../../../environments/environment';
+import { ipaddress } from '../../../core/ipaddress';
 
 export type VoiceMode = 'prescription' | 'diagnostic' | 'conversation' | 'dictation';
 
@@ -71,7 +72,7 @@ export function pipecatConnectUrl(mode: VoiceMode): string {
   if (mode === 'conversation') {
     return environment.pipecatConversationInpatientUrl;
   }
-  return environment.pipecatDictationConnectUrl;
+  return ipaddress.pipecatDictationConnectUrl;
 }
 
 export function pipecatSampleRate(mode: VoiceMode): number {
