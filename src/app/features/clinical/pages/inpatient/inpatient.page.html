@@ -167,9 +167,43 @@
               fill="outline"
             ></ion-input>
           </div>
-          <ion-button type="button" (click)="addMedicine()">Add</ion-button>
-          @for (item of medicines(); track item.id) {
-          <p>{{ item.name }} · {{ item.session }} · {{ item.intake }}</p>
+          <div class="clinical-actions">
+            <ion-button type="button" (click)="addMedicine()">{{ editingMedicineId() ? 'Update' : 'Add' }}</ion-button>
+            <ion-button type="button" fill="outline" [disabled]="draftMedicines().length === 0" (click)="saveMedicines()">
+              Save
+            </ion-button>
+          </div>
+          <p class="clinical-readonly">Add each medicine first. Edit or remove a row, then Save sends the list.</p>
+          @if (draftMedicines().length === 0) {
+          <p>No medicines yet.</p>
+          } @else {
+          <table class="clinical-table">
+            <thead>
+              <tr>
+                <th>Medicine name</th>
+                <th>Dosage</th>
+                <th>Intake session</th>
+                <th>Intake</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of draftMedicines(); track item.id) {
+              <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.morning }}-{{ item.afternoon }}-{{ item.evening }}-{{ item.night }}</td>
+                <td>{{ item.sessionLabel }}</td>
+                <td>{{ item.intake }}</td>
+                <td>
+                  <ion-button type="button" fill="clear" size="small" (click)="editMedicine(item)">Edit</ion-button>
+                  <ion-button type="button" fill="clear" size="small" color="danger" (click)="removeMedicine(item.id)">
+                    Delete
+                  </ion-button>
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
           }
         </div>
       </ion-accordion>

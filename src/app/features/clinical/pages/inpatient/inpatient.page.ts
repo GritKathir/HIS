@@ -66,6 +66,19 @@ import { DISCHARGE_REASONS, HABIT_LEVELS, INTAKES, PRE_HOSPITAL } from '../../ma
 import { InpatientVoiceComponent } from '../../voice/inpatient-voice.component';
 import type { VoiceTranscript } from '../../voice/inpatient-voice.service';
 
+interface DraftMedicine {
+  id: string;
+  productId: string;
+  name: string;
+  morning: string;
+  afternoon: string;
+  evening: string;
+  night: string;
+  intake: string;
+  sessionId: string;
+  sessionLabel: string;
+}
+
 @Component({
   selector: 'app-inpatient',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -109,6 +122,8 @@ export class InpatientPage {
   readonly errors = signal<string[]>([]);
   readonly notice = signal('');
   readonly medicines = signal<MedicineRow[]>([]);
+  readonly draftMedicines = signal<DraftMedicine[]>([]);
+  readonly editingMedicineId = signal('');
   readonly documents = signal<ClinicalDocument[]>([]);
   readonly format = formatDisplayDate;
   readonly specialities = signal<CatalogOption[]>([]);
@@ -468,11 +483,65 @@ export class InpatientPage {
   }
 
   addMedicine(): void {
-    const detail = this.detail();
     const medicine = this.selectedMedicine();
     const value = this.form.getRawValue();
-    if (!detail || !medicine) {
+    const name = value.medicineName.trim();
+    if (!medicine || medicine.label !== name) {
       this.errors.set(['Search and choose a hospital medicine first.']);
+      return;
+    }
+    const session = this.sessions().find((item) => item.id === value.session);
+    const row: DraftMedicine = {
+      id: this.editingMedicineId() || crypto.randomUUID(),
+      productId: medicine.id,
+      name: medicine.label,
+      morning: value.morning || '0',
+      afternoon: value.afternoon || '0',
+      evening: value.evening || '0',
+      night: value.night || '0',
+      intake: value.intake,
+      sessionId: value.session,
+      sessionLabel: session?.label || value.session,
+    };
+    this.draftMedicines.update((items) => {
+      const index = items.findIndex((item) => item.id === row.id);
+      if (index < 0) return [row, ...items];
+      return items.map((item) => (item.id === row.id ? row : item));
+    });
+    const updated = Boolean(this.editingMedicineId());
+    this.editingMedicineId.set('');
+    this.selectedMedicine.set(null);
+    this.form.patchValue({ medicineName: '', morning: '', afternoon: '', evening: '', night: '' });
+    this.errors.set([]);
+    this.notice.set(updated ? 'Medicine updated. Save when the list is complete.' : 'Medicine added. Save when the list is complete.');
+  }
+
+  editMedicine(row: DraftMedicine): void {
+    this.editingMedicineId.set(row.id);
+    this.selectedMedicine.set({ id: row.productId, label: row.name });
+    this.form.patchValue({
+      medicineName: row.name,
+      morning: row.morning,
+      afternoon: row.afternoon,
+      evening: row.evening,
+      night: row.night,
+      intake: row.intake,
+      session: row.sessionId,
+    });
+  }
+
+  removeMedicine(id: string): void {
+    this.draftMedicines.update((items) => items.filter((item) => item.id !== id));
+    if (this.editingMedicineId() === id) {
+      this.editingMedicineId.set('');
+    }
+  }
+
+  saveMedicines(): void {
+    const detail = this.detail();
+    const rows = this.draftMedicines();
+    if (!detail || rows.length === 0) {
+      this.errors.set(['Add at least one medicine before saving.']);
       return;
     }
     this.post(
@@ -480,21 +549,23 @@ export class InpatientPage {
       {
         inpatient_id: detail.inpatientId,
         created_by: this.doctorName(),
-        medicines: [
-          {
-            product_name: medicine.label,
-            product_id: medicine.id,
-            morning: value.morning || '0',
-            afternoon: value.afternoon || '0',
-            evening: value.evening || '0',
-            night: value.night || '0',
-            intake: Number(value.session) || 0,
-            time_duration: value.intake,
-          },
-        ],
+        medicines: rows.map((item) => ({
+          product_name: item.name,
+          product_id: item.productId,
+          morning: item.morning || '0',
+          afternoon: item.afternoon || '0',
+          evening: item.evening || '0',
+          night: item.night || '0',
+          intake: Number(item.sessionId) || 0,
+          time_duration: item.intake,
+        })),
         country: 'IN',
       },
-      'Medicine saved.',
+      'Medicine list saved.',
+      () => {
+        this.draftMedicines.set([]);
+        this.editingMedicineId.set('');
+      },
     );
   }
 
@@ -806,7 +877,7 @@ export class InpatientPage {
     return this.store.admission(this.mrNo());
   }
 
-  private post(path: string, body: Record<string, unknown>, done: string): void {
+  private post(path: string, body: Record<string, unknown>, done: string, after?: () => void): void {
     this.inpatientApi
       .save(path, body)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -814,6 +885,7 @@ export class InpatientPage {
         next: (message) => {
           this.errors.set([]);
           this.notice.set(message || done);
+          after?.();
         },
         error: (error: unknown) => this.errors.set([error instanceof Error ? error.message : messageOf(error)]),
       });

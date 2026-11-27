@@ -97,7 +97,7 @@ export const PAIN_LABELS = [
   'Intense',
   'Very intense',
   'Horrible',
-  'Excruciating',
+  'Unbearable',
   'Unspeakable',
 ];
 
